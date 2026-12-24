@@ -1,0 +1,1 @@
+export const gameTitle = 'Par in the Sky';

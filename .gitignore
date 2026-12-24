@@ -1,0 +1,9 @@
+node_modules/
+dist/
+/lab/
+test-results/
+playwright-report/
+*.day.json
+PLAN.md
+.idea/workspace.xml
+.DS_Store

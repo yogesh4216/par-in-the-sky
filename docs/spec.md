@@ -1,0 +1,146 @@
+# Par in the Sky: what to build
+
+Origin: a throwaway prototype and this document were made with Claude. The code in this repository is new and is written in WebStorm with Junie. Physics rules, hole shapes and reference shots below come from the prototype, because that is the version people tried.
+
+## 1. The game
+
+A one-minute golf race for event booths. The player presses the ball and flicks it, over nine small greens on clouds. Everyone who played today races along as a recorded ball. The clock never stops. A second screen shows all nine holes with every ball on them.
+
+It has to work for someone who has never seen it, with a crowd behind them, on a computer with no Wi-Fi, all day, without staff touching it.
+
+## 2. One visit
+
+1. **Title.** Today's balls race in the background. A card shows the name, one sentence ("Press the ball and flick it to the flag") and a start lane with a ball. Flicking that ball starts the race, so the start teaches the control. Clicking the flag or pressing Enter also starts.
+2. **Countdown.** 3, 2, 1 in about two seconds, then "Go!".
+3. **Race.** Nine holes. Always visible: clock, hole number, live rank ("37th of 240"). When a ball drops, the next hole slides in.
+4. **End card.** Rank, time, difference to par, holes in one, the player's ball name, one tip. Buttons: "Race again" and "Next player".
+5. **Reset.** Back to the title after 25 seconds without input in a race, or 30 seconds on the end card. A race stops at 120 seconds.
+
+**Par** is the middle time of today's races. **The tip** says how the flicks missed. For every flick that stayed out, replay it aimed 2 to 8 degrees left or right, 6 to 24% softer, or 6 to 28% harder. Report the one change that would have dropped the most balls, if it is at least two. Say how the flicks missed. Do not say the game improves aim.
+
+**Names.** Every race gets a random two-word name such as "Lucky Otter". Nobody types anything, and no personal data is stored. No name repeats within a day.
+
+## 3. Physics
+
+Fixed steps of 1/120 second, called ticks. Units are pixels at reference size. The course area is 1000 × 620, x to the right, y down.
+
+Inside the simulation use only + − × ÷ and `Math.sqrt`, `abs`, `min`, `max`, `floor`, `round`. Browsers may round `Math.sin`, `cos`, `pow` and `hypot` differently, and then a recorded race would end differently. So write sine and cosine as a series (error below 1e-8).
+
+| Name | Value |
+|---|---|
+| Ball radius | 13 |
+| Cup radius | 25 |
+| Launch speed | 160 + 1390 × power, power 0 to 1 |
+| Rolling slowdown | (1.05 × speed + 80) per second; 0.62 in place of 1.05 inside a bowl |
+| Time limit per hole | 2400 ticks (20 s) |
+
+A ball has: hole, x, y, vx, vy, height z, vz, mode (rolling, air, falling, holed, done), timer, spot (where it was last flicked), held, hole start tick, split times, falls.
+
+**One tick of one ball, in this order.** `t` is the race tick, starting at 0. "Stop" means this tick is finished.
+
+1. Done: stop.
+2. Not holed, and t − hole start ≥ 2400: the ball is moved on. Mode holed, timer 84, not held, split = t. Stop.
+3. Holed: timer − 1. At 0: after hole 9 the mode is done and the end time is t; otherwise put the ball at rest on the next tee, spot = tee, hole start = t. Stop.
+4. Falling: timer − 1. At 0 the ball is at rest on its spot, rolling. Otherwise move it at half speed. Stop.
+5. Held: stop.
+6. Air: move x and y; vz − 1500/s; move z. When z ≤ 0: z = 0. Over land: vx and vy × 0.82, and if 0.28 × |vz| is over 70 that is the new upward vz, otherwise it rolls. Not over land: it falls (mode falling, timer 66, falls + 1). Stop.
+7. Rolling:
+   1. Speed 0 on a hole without tilt, bowl or gate: stop.
+   2. Add up the pull. Tilt: its vector. Bowl: 520 toward the cup inside the bowl radius. No bowl: 150 toward the cup when closer than 95.
+   3. Grass holds slow balls: speed under 6, pull under 160, no bowl, and (95 or more from the cup, or the hole tilts): velocity 0. Without a gate stop here; with a gate continue with no pull.
+   4. Add the pull to the velocity, then take off the rolling slowdown (never below 0), then move.
+   5. Ramp: crossing `ramp.x` from left to right, between `top` and `bottom`, with vx over 300: mode air, vz = half of vx but at most 560, z = 0.01. Stop.
+   6. Walls: a line with half-thickness 7 and bounce 0.72. The gate bar: a vertical line at `gate.x`, 60 up and 60 down from its centre, half-thickness 9, bounce 0.6. Its centre is y + swing × w(t / 120 / seconds), where w goes in straight lines from −1 to 1 and back once per period. When the ball is closer to the line than half-thickness + 13, push it out to exactly that distance. If it was moving in, take off (1 + bounce) × that inward speed along the normal.
+   7. Bumpers: circles. A ball closer than radius + 13 goes to the edge. If it was moving in, it leaves along the normal at 95% of that speed, at least 360.
+   8. Cup: the radius is 25 and grows by 4 a second from second 8 on the hole, up to 73. If the ball was within radius + 4 before this move, is inside the radius now, and its speed is under 640 × (1 − 0.55 × (distance / radius)²): mode holed, timer 84, split = t, ball in the cup. Stop.
+   9. Cloud edge: s is the signed distance to the land, negative inside, measured at the ball's centre. If s > −9, take the outward normal (differences at ±1.5) and the outward speed. Outward speed above 0 and under 300: soft edge, take off 1.4 × outward speed along the normal and move the ball back by s + 9. Otherwise, if s > 5, it falls.
+
+**Pressing** a rolling ball holds it still at once, also while it moves. **Flicking** sets the velocity from angle and power and makes this place its spot. Angle 0 points right, and angles grow clockwise on screen. Round angles to 4 decimals and power to 3 before use, so a recording repeats exactly.
+
+## 4. Holes
+
+`land` holds circles [x, y, r] and thick lines [x0, y0, x1, y1, r]. `walls` are [x0, y0, x1, y1]. `bumpers` are [x, y, r]. Each hole becomes its own file in `src/holes/`.
+
+```json holes
+[
+{"name":"First tee","tee":[130,310],"cup":[760,310],"land":[[130,310,790,310,125]]},
+{"name":"Corner","tee":[130,470],"cup":[800,160],"land":[[130,470,640,470,95],[640,470,640,250,95],[640,160,830,160,95],[640,250,640,160,95]],"walls":[[668,566,736,498],[736,498,736,330]]},
+{"name":"Leap","tee":[120,310],"cup":[830,310],"land":[[120,310,380,310,92],[700,310,840,310,128]],"ramp":{"x":440,"top":226,"bottom":394}},
+{"name":"Side hill","tee":[130,190],"cup":[810,330],"land":[[130,210,820,330,150]],"tilt":[0,150]},
+{"name":"Pinball","tee":[120,310],"cup":[840,310],"land":[[130,310,300,310,120],[480,310,640,310,205],[820,310,850,310,120]],"bumpers":[[430,230,34],[430,390,34],[560,310,38],[680,210,34],[680,410,34]]},
+{"name":"Tightrope","tee":[130,310],"cup":[840,310],"land":[[130,310,160,310,110],[160,310,800,310,40],[830,310,850,310,125]]},
+{"name":"Gate","tee":[120,310],"cup":[830,310],"land":[[120,310,860,310,135]],"walls":[[620,175,620,214],[620,406,620,445]],"gate":{"x":620,"y":310,"swing":92,"seconds":2.4}},
+{"name":"Zigzag","tee":[120,420],"cup":[850,200],"land":[[120,310,870,310,190]],"walls":[[340,500,340,250],[580,120,580,370],[120,122,870,122],[120,498,870,498]]},
+{"name":"Cloud nine","tee":[110,310],"cup":[760,310],"land":[[110,310,260,310,88],[760,310,215]],"ramp":{"x":318,"top":230,"bottom":390},"bowl":{"radius":215,"pull":520}}
+]
+```
+
+**Reference shots.** `reference-shots.json` holds 63 single flicks and 3 full races from the prototype. A shot starts at rest at x, y with hole start = `startTick`. It is flicked, then ticks run from `startTick` until the ball is in the cup, falls, or lies still. `ticks` counts them. In a race, each flick is [tick pressed, tick released, angle, power]. Within one tick: first the release, then the press, then the physics. Keep a copy of the nine original holes in the test folder and run the reference shots and races against that copy. Then the real holes can change later without touching these numbers.
+
+## 5. Reading the flick
+
+- Press within 46 units of the ball (at least 34 px on screen) to hold it.
+- The ball leaves when the pointer crosses a ring around the press point. The ring is 62 units, never under 30 or over 60 px. Releasing earlier also shoots, if the pointer moved 12 px or more.
+- Direction: from the press point to the crossing point. Speed: the slope at the crossing, from a curve fitted to the last 40 ms of samples. Use the browser's combined events (`getCoalescedEvents`), so fast mice give all their samples.
+- Power = min(1, (speed ÷ 5.5)^0.7), with speed in stage heights per second. A stage height is the shorter side of the play area. Under 0.22 the ball is put down, not shot.
+- Trackpads: tap the ball, then move without holding, within 1.6 seconds.
+- Portrait phones show the course standing up, tee at the bottom.
+
+## 6. Recording and the crowd
+
+- A race is stored as its list of flicks [tick pressed, tick released, angle, power], the name, the end tick, the start time and the course version. Power −1 means the ball was put down again.
+- Playing a race back means running the same physics on the same flicks. It must end on the same tick every time. Packed, a race takes about 200 bytes, so a full day fits in the browser's storage.
+- The **course version** is a hash of the nine hole files. Races from another version stay in the file but do not race, because their flicks no longer fit.
+- Live rank: count the balls that are further along (hole first, then distance to the cup).
+- An empty day starts with 60 robot balls in grey. Each visitor replaces one. The rank says how many are robots: "12th of 60, 41 of them robots".
+- Label the ball directly ahead of the player with its name.
+- Show up to 1,000 balls.
+
+## 7. Second screen
+
+The same page with `?board`, in a second window on a second monitor. The windows talk over `BroadcastChannel`, which also works for two windows of the same file opened from disk.
+
+It shows all nine holes with every ball, today's ten best times, the number of visitors, par, and the last visitor's name and rank. It must be readable from five metres: no text under 28 px on a 1920 × 1080 screen. The current player's ball is large and has a ring.
+
+## 8. Saved day and staff panel
+
+- Save every race the moment it ends. After a crash or power cut the day is still there.
+- The staff panel opens by holding S for two seconds. It has: new day (asks twice), save day file, load day file, sound on or off, open second screen, record a golden ball.
+- **Golden ball:** a race by a guest or staff member, always shown in gold. The end card says whether the visitor beat it.
+- **Day film:** all of today's balls race at once, without a player, with the final table at the end.
+
+## 9. Robots and the lab
+
+Robot golfers test the holes. They see the same course and have imperfect hands. Hand errors are assumptions, not measurements of people.
+
+| Robot | Direction error | Power error | Thinking time | Catches a ball slower than | Candidate flicks |
+|---|---|---|---|---|---|
+| Pro | 0.036 rad | 7% | 0.45 s | 150 | 48 × 8 |
+| Typical | 0.062 rad | 11% | 0.75 s | 80 | 28 × 6 |
+| Beginner | 0.10 rad | 18% | 1.15 s | 40 | 16 × 5 |
+
+1. When the ball is slow enough, press it and think: thinking time × exp(0.28 × gauss).
+2. Try candidate flicks: directions around the line to the cup, a third of them all the way round, times powers from 0.06 to 1. Simulate each one.
+3. Score = seconds until the ball stops or drops. Not in the cup: add 1 + walking distance to the cup ÷ 260. A fall: add 1.55 + walking distance from the old place ÷ 260. Walking distance follows the land on a grid of 20, around walls, and may cross a ramp.
+4. Score the best few again with the robot's own hand error (6, 3 or 1 samples) and take the best.
+5. Add the hand error and flick. Each robot also keeps a small personal lean for the whole race (40% of its direction error, 50% of its power error).
+
+The seed decides everything, so a lab run can be repeated.
+
+**Rules for the course.** `npm run lab` prints one line per hole and says pass or fail for each rule.
+
+| Rule | Limit | Prototype |
+|---|---|---|
+| A. Typical robots, middle time | 45 to 75 s | 47 s |
+| B. Typical robots, 95% of races | under 90 s | 63 s |
+| C. Beginners moved on by the 20 s limit, on any one hole | at most 5% | **fails: hole 5 has 9.6%**, hole 7 has 4.8% |
+| D. Share of a typical race spent on one hole | 5 to 25% | 8 to 14% |
+| E. A hand with a third less error wins against a typical one | at least 70% of 400 races | 75% |
+
+## 10. Look and sound
+
+- A bright day: strong blue sky, white clouds with blue shadow, striped green turf, coral rails, yellow for the player. Titles in Lilita One, text in Barlow and Barlow Condensed (all under the Open Font License, packed into the build).
+- The player's ball is larger, white, with a dark and yellow ring, so it stands out without colour vision.
+- Sounds are made in code: click, wall, bumper, jump, fall, cup. No music files.
+- With "reduce motion" on: no sliding, no confetti.
+- Nothing that resembles a Riot game. No names or logos of Riot, Cloud9, JetBrains or players inside the game.
