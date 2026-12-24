@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Booth file" type="JavascriptDebug" factoryName="JavaScript Debug">
+    <browser name="Chrome" />
+    <url>file://$PROJECT_DIR$/dist/index.html</url>
+    <method v="2" />
+  </configuration>
+</component>
