@@ -1,0 +1,90 @@
+import { make } from '../dom.ts';
+import { ballPicture } from '../view/balls.ts';
+import { count, nth, seconds } from '../words.ts';
+
+const group = (kind: 'person' | 'robot', colours: readonly number[]) => make('span', { class: 'balls' }, ...colours.map((colour) => ballPicture({ kind, colour })));
+
+export interface TitleFacts {
+  readonly sample: boolean;
+  readonly people: number;
+  readonly robots: number;
+  readonly golden: string | null;
+  /** The next race becomes the golden ball. */
+  readonly recording: string | null;
+}
+
+export function titleCard(facts: TitleFacts, lane: HTMLElement): Node[] {
+  const others: Node[] = [];
+  if (facts.sample) others.push(make('li', {}, group('robot', [4, 5, 3]), `${facts.robots} robots, in place of visitors`));
+  if (facts.people > 0) others.push(make('li', {}, group('person', [4, 5, 3].slice(0, facts.people)), facts.people === 1 ? '1 player from today' : `${facts.people} players from today`));
+  if (!facts.sample && facts.robots > 0) others.push(make('li', {}, group('robot', [-1, -1, -1]), 'Robots'));
+  if (facts.golden) others.push(make('li', {}, make('span', { class: 'balls' }, ballPicture({ kind: 'gold', colour: 0 })), facts.golden));
+  return [
+    make('h1', {}, 'Par in the Sky'),
+    facts.recording === null
+      ? make('p', { class: 'goal' }, make('span', {}, 'Get your ball into 9 holes.'), ' ', make('span', {}, 'Be the fastest!'))
+      : make('p', { class: 'goal' }, `The next race becomes the golden ball: ${facts.recording}.`),
+    make('ul', { class: 'legend' }, make('li', {}, make('span', { class: 'balls' }, ballPicture('me')), 'You'), ...others),
+    make('p', { class: 'how' }, 'Swipe the ball to the flag to start:'),
+    lane,
+  ];
+}
+
+export interface EndFacts {
+  readonly name: string;
+  /** Race tick of the last cup, or null when the two minutes were over. */
+  readonly end: number | null;
+  readonly hole: number;
+  readonly place: number;
+  readonly of: number;
+  readonly robots: number;
+  readonly peoplePlace: number;
+  readonly people: number;
+  readonly par: number;
+  readonly inOne: number;
+  readonly tip: string;
+  readonly golden: { readonly name: string; readonly end: number } | null;
+  /** This race is now the golden ball. */
+  readonly becameGolden: boolean;
+}
+
+const number = (value: string, text: string) => make('div', {}, make('b', {}, value), text);
+
+export function endCard(facts: EndFacts, buttons: readonly HTMLButtonElement[]): Node[] {
+  const row = make('div', { class: 'buttons' }, ...buttons);
+  const inOne = number(String(facts.inOne), facts.inOne === 1 ? 'hole with one shot' : 'holes with one shot');
+  if (facts.end === null) {
+    return [make('h1', {}, `Time's up on hole ${facts.hole}`), make('div', { class: 'numbers' }, number(String(facts.hole - 1), facts.hole === 2 ? 'hole done' : 'holes done'), inOne), make('p', { class: 'tip' }, facts.tip), row];
+  }
+  if (facts.becameGolden) return [make('h1', {}, 'The golden ball is ready'), make('div', { class: 'numbers' }, number(`${seconds(facts.end)} s`, 'to beat from now on'), inOne), row];
+
+  const notes: Node[] = [];
+  if (facts.robots > 0) {
+    const robots = facts.robots === facts.of - 1 ? 'The others are all robots.' : `${count(facts.robots, 'of them is a robot', 'of them are robots')}.`;
+    notes.push(make('p', { class: 'small' }, facts.people > 1 ? `${robots} Among today's ${facts.people} players you are ${nth(facts.peoplePlace)}.` : robots));
+  }
+  const ahead = facts.par - facts.end;
+  const golden = facts.golden && facts.golden.end - facts.end;
+  return [
+    make('h1', {}, `You came ${nth(facts.place)} `, make('span', {}, `of ${facts.of} balls`)),
+    ...notes,
+    make('div', { class: 'numbers' },
+      number(`${seconds(facts.end)} s`, 'your time'),
+      number(`${seconds(Math.abs(ahead))} s`, `${ahead >= 0 ? 'faster' : 'slower'} than par, today's middle time`),
+      inOne),
+    ...(golden === null ? [] : [make('p', { class: 'golden' }, make('span', { class: 'balls' }, ballPicture({ kind: 'gold', colour: 0 })),
+      golden > 0 ? `You beat ${facts.golden!.name} by ${seconds(golden)} s!` : `${facts.golden!.name} was ${seconds(-golden)} s faster.`)]),
+    make('p', { class: 'tip' }, facts.tip),
+    make('p', { class: 'small' }, 'Your ball is called ', make('strong', {}, facts.name), '. It now races everyone who plays after you.'),
+    row,
+  ];
+}
+
+export function filmCard(people: number, par: number, table: HTMLTableElement, buttons: readonly HTMLButtonElement[]): Node[] {
+  return [
+    make('h1', {}, 'That was today'),
+    make('p', { class: 'goal' }, `${count(people, 'player')}. The middle time was ${seconds(par)} s.`),
+    table,
+    make('div', { class: 'buttons' }, ...buttons),
+  ];
+}

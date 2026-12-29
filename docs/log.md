@@ -13,3 +13,46 @@
 - Restored the requested ignore patterns without removing existing entries, added the safeguard to `.junie/AGENTS.md`, and ran `git rm --cached PLAN.md`; the local plan file remains on disk.
 - `npm run check` passed after the fix.
 - Still open: task 2 has not started.
+
+2026-12-29 — New way of working
+
+- From today the work happens in a cloud session. A second AI agent works there, and it runs Junie CLI 26.9.7 (JetBrains' agent) for parts of the code. Every entry says who did what.
+- Junie CLI uses a free Gemini model through a small local helper, because the session cannot reach the JetBrains service. Free models allow only about 20 questions a day, so Junie gets the jobs where it helps most.
+
+2026-12-29 — Task 2: shapes, hole files and checks (second agent)
+
+- Wrote the shared shapes, one file per hole, a frozen copy of the original holes, and the checks for the physics (78) before the physics existed.
+- The first version of the "only allowed maths" check would have refused a normal `Math.sqrt` call. Fixed before Junie started.
+
+2026-12-29 — Task 2: physics (Junie CLI)
+
+- Built the physics simulation in `src/sim` according to section 3, 4, and 6 of the spec.
+- Implemented Taylor series for sine and cosine in `src/sim/maths.ts` to ensure cross-browser reproducibility.
+- Wrote `src/sim/land.ts` for signed distance calculations, `src/sim/ball.ts` for ball state changes, `src/sim/step.ts` for the core physics loop, and `src/sim/record.ts` for delta-encoded race recordings.
+- The first test run failed on sine/cosine precision (Taylor series range was too narrow) and gate oscillation (triangle wave phase was off).
+- Fixed the range reduction in `sin` and corrected the `gateCentre` logic. The second test run matched all 63 reference shots and 3 full robot races.
+- Verified that the simulation uses only allowed `Math` functions and no randomness or external state.
+- `npm run check` passes.
+
+2026-12-29 — Task 2: second look at the physics (second agent)
+
+- Compared Junie's physics with a second version, written separately as a stand-in: 2,000 races with random hands, 44 million ticks. All races end on the same tick with the same split times. Places differ only by rounding in the seventh digit, which bumpers can make larger until the next hole. Junie's version stays, the stand-in is gone.
+
+2026-12-29 — Task 3: robots and the lab (second agent)
+
+- Built the robot golfers, the lab with worker threads and the pictures of every hole. A full run takes about 40 seconds.
+- Middle times: pro 33 s, typical 48 s, beginner 73 s. Inside the ranges of task 3.
+- With Junie's physics the test of a single hole suddenly said "0.0% moved on, middle time NaN". The lab had read the split times from the wrong place. Fixed, and the lab now stops when a number is invalid.
+- Rule E was first measured with 400 pairs of races and came out at 69.3%, just below the limit. 1,700 pairs gave 70.4%: too few races for a clear answer. The lab now compares all pairs of 800 and 800 races, with the hands of the prototype's test: 74.6%.
+- Still open: rule C fails on hole 5 with 10.6 to 12.0%. It stays like that until task 9.
+
+2026-12-29 — Task 4: reading the flick (second agent)
+
+- The first check failed: with 60 readings a second the power was 9.4% off, the limit is 8%. The made-up hands moved in the same moment they pressed, which no real hand does. They now rest for 60 to 360 ms first. The limit did not change, and a second check compares with the true speed of the hand.
+
+2026-12-29 — Tasks 5 to 8 and 11: the game around the physics (second agent)
+
+- Built the title with the clearer start from the first playtest, countdown, race, end card, reset, the crowd, names, sounds, the saved day, the staff panel, golden ball, day film, second screen, self-test and 18 browser tests.
+- Two friends had tried the prototype on December 24. Both said they did not understand it at the start, and both wanted to play again. So the start now says the goal, shows who is who, and marks the visitor's ball with "You".
+- Found by the checks: a day file that holds only `null` crashed the loader; the second screen never heard about the last moments of a race; somebody who left on hole 1 was counted on hole 2.
+- A race recorded while the time limit takes the ball out of the hand would have played back differently. Found by thinking about it, now covered by 150 races with clumsy random hands.

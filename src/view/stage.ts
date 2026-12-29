@@ -1,0 +1,257 @@
+import type { Race, Runner } from '../game/race.ts';
+import { cupRadius } from '../sim/step.ts';
+import type { Ball, Course } from '../sim/types.ts';
+import { BALL_RADIUS, drawBall, paintSprites, spriteFor, type Sprites } from './balls.ts';
+import { INK, SUN } from './colours.ts';
+import type { Effects } from './effects.ts';
+import { stageFrame, type Area, type Frame } from './frame.ts';
+import { drawFlag, drawHoleLive } from './hole.ts';
+import { drawIsland } from './island.ts';
+import { makeSky, type Sky } from './sky.ts';
+
+const TURN = Math.PI * 2;
+/** Seconds for one hole to slide out and the next one in. */
+const SLIDE = 0.42;
+const SMALL = '"Barlow Condensed", "Arial Narrow", sans-serif';
+
+/** What the player's hand is doing, for the picture. */
+export interface HandView {
+  /** Where the ball is held, with the ring that sets it free. */
+  readonly press: { readonly x: number; readonly y: number; readonly ring: number } | null;
+  /** Show the "You" tag and the moving hint: until the first shot. */
+  readonly hint: boolean;
+}
+
+/** The big picture: one hole, the balls on it and everything around the player's ball. */
+export class Stage {
+  readonly canvas: HTMLCanvasElement;
+  readonly #pen: CanvasRenderingContext2D;
+  readonly #course: Course;
+  /** Set when the visitor asked for less motion: nothing slides, waves or drifts. */
+  calm = false;
+  width = 1;
+  height = 1;
+  frame: Frame;
+  #density = 1;
+  #sky: Sky | null = null;
+  #islands = new Map<number, HTMLCanvasElement>();
+  #sprites: Sprites;
+  /** The hole on the screen, or the two while one slides out. */
+  #hole = 0;
+  #from = 0;
+  #slide = 1;
+  #trail: [number, number][] = [];
+
+  constructor(canvas: HTMLCanvasElement, course: Course) {
+    this.canvas = canvas;
+    this.#pen = canvas.getContext('2d')!;
+    this.#course = course;
+    this.frame = stageFrame({ left: 0, top: 0, width: 1, height: 1 });
+    this.#sprites = paintSprites(5, 1);
+  }
+
+  /** `free` is the part of the picture that no card or clock covers. */
+  resize(width: number, height: number, free: Area): void {
+    this.width = width;
+    this.height = height;
+    this.#density = Math.min(2, window.devicePixelRatio || 1);
+    this.canvas.width = Math.round(width * this.#density);
+    this.canvas.height = Math.round(height * this.#density);
+    this.frame = stageFrame(free);
+    this.#sprites = paintSprites(Math.max(5, BALL_RADIUS * this.frame.scale), this.#density);
+    this.#sky = null;
+    this.#islands.clear();
+  }
+
+  /** Forget painted holes, for example after the fonts have arrived. */
+  repaint(): void {
+    this.#islands.clear();
+  }
+
+  get hole(): number {
+    return this.#hole;
+  }
+
+  get sliding(): boolean {
+    return this.#slide < 1;
+  }
+
+  jumpTo(hole: number): void {
+    this.#hole = this.#from = hole;
+    this.#slide = 1;
+    this.#trail = [];
+  }
+
+  slideTo(hole: number): void {
+    if (hole === this.#hole) return;
+    this.#from = this.#hole;
+    this.#hole = hole;
+    this.#slide = this.calm ? 1 : 0;
+    this.#trail = [];
+    this.#island(hole);
+  }
+
+  update(dt: number): void {
+    this.#slide = Math.min(1, this.#slide + dt / SLIDE);
+  }
+
+  /** Remembers where the player's ball was, for the light trail behind it. Call it every few ticks. */
+  trace(ball: Ball): void {
+    if (ball.held || (ball.mode !== 'rolling' && ball.mode !== 'air')) return;
+    this.#trail.push([ball.x, ball.y - ball.z * 0.62]);
+    if (this.#trail.length > 16) this.#trail.shift();
+  }
+
+  clearTrail(): void {
+    this.#trail = [];
+  }
+
+  /** Where a ball is on the screen, in pixels. */
+  place(ball: Pick<Ball, 'x' | 'y'>): [number, number] {
+    return [this.frame.x(ball.x, ball.y), this.frame.y(ball.x, ball.y)];
+  }
+
+  #island(hole: number): HTMLCanvasElement {
+    let image = this.#islands.get(hole);
+    if (!image) {
+      image = document.createElement('canvas');
+      image.width = this.canvas.width;
+      image.height = this.canvas.height;
+      const pen = image.getContext('2d')!;
+      pen.scale(this.#density, this.#density);
+      drawIsland(pen, this.#course[hole]!, this.frame);
+      this.#islands.set(hole, image);
+    }
+    return image;
+  }
+
+  draw(race: Race, ahead: Runner | null, hand: HandView, effects: Effects, time: number): void {
+    const pen = this.#pen;
+    const seconds = this.calm ? 0 : time;
+    pen.setTransform(this.#density, 0, 0, this.#density, 0, 0);
+    this.#sky ??= makeSky(this.width, this.height, this.#density);
+    this.#sky.draw(pen, seconds);
+    if (this.#slide < 1) {
+      const eased = this.#slide * this.#slide * (3 - 2 * this.#slide);
+      this.#scene(race, this.#from, -eased * this.width, null, hand, seconds, time);
+      this.#scene(race, this.#hole, (1 - eased) * this.width, ahead, hand, seconds, time);
+    } else this.#scene(race, this.#hole, 0, ahead, hand, seconds, time);
+    effects.draw(pen);
+  }
+
+  #scene(race: Race, number: number, shift: number, ahead: Runner | null, hand: HandView, seconds: number, time: number): void {
+    const pen = this.#pen;
+    const hole = this.#course[number]!;
+    const { me } = race;
+    const mine = me && me.hole === number && me.mode !== 'done' ? me : null;
+    pen.save();
+    pen.translate(shift, 0);
+    pen.drawImage(this.#island(number), 0, 0, this.width, this.height);
+    drawHoleLive(pen, hole, this.frame, race.tick, mine ? cupRadius(mine, race.tick) : 25, seconds);
+    for (const runner of race.runners) {
+      const { ball } = runner.playback;
+      if (ball.hole === number && ball.mode !== 'holed' && ball.mode !== 'done') drawBall(pen, ball, spriteFor(this.#sprites, runner), this.frame);
+    }
+    if (mine && mine.mode !== 'holed') {
+      this.#drawTrail();
+      if (ahead) this.#tag(ahead.name, ...this.place(ahead.playback.ball));
+      drawBall(pen, mine, this.#sprites.me, this.frame);
+      if (hand.press) {
+        pen.strokeStyle = 'rgba(255,255,255,.95)';
+        pen.lineWidth = 3;
+        pen.setLineDash([7, 7]);
+        pen.beginPath();
+        pen.arc(hand.press.x, hand.press.y, hand.press.ring, 0, TURN);
+        pen.stroke();
+        pen.setLineDash([]);
+      }
+      if (hand.hint) {
+        if (!hand.press) this.#hint(mine, time);
+        this.#you(mine);
+      }
+    }
+    drawFlag(pen, hole, number + 1, this.frame, seconds);
+    pen.restore();
+  }
+
+  #drawTrail(): void {
+    const pen = this.#pen;
+    pen.lineCap = 'round';
+    for (let i = 1; i < this.#trail.length; i++) {
+      const [x0, y0] = this.#trail[i - 1]!;
+      const [x1, y1] = this.#trail[i]!;
+      const strength = i / this.#trail.length;
+      pen.strokeStyle = `rgba(255,238,160,${0.62 * strength})`;
+      pen.lineWidth = BALL_RADIUS * this.frame.scale * 1.5 * strength;
+      pen.beginPath();
+      pen.moveTo(this.frame.x(x0, y0), this.frame.y(x0, y0));
+      pen.lineTo(this.frame.x(x1, y1), this.frame.y(x1, y1));
+      pen.stroke();
+    }
+  }
+
+  /** The name of the ball right in front of the player. */
+  #tag(name: string, x: number, y: number): void {
+    const pen = this.#pen;
+    const size = Math.max(15, 17 * this.frame.scale);
+    pen.font = `600 ${size}px ${SMALL}`;
+    pen.textAlign = 'center';
+    const width = pen.measureText(name).width + 14;
+    const top = y - 22 * this.frame.scale - size * 1.35;
+    pen.fillStyle = 'rgba(8,40,70,.75)';
+    pen.beginPath();
+    pen.roundRect(x - width / 2, top, width, size * 1.35, 6);
+    pen.fill();
+    pen.fillStyle = '#fff';
+    pen.fillText(name, x, top + size);
+  }
+
+  /** "You", so that nobody has to look for their ball among 240 others. */
+  #you(ball: Ball): void {
+    const pen = this.#pen;
+    const [x, y] = this.place(ball);
+    // Below the ball on upright phones, where the course goes up, and above it everywhere else.
+    const side = this.frame.upright ? 1 : -1;
+    const tip = y + side * (BALL_RADIUS * this.frame.scale * 1.3 + 8);
+    const middle = tip + side * 20;
+    pen.fillStyle = INK;
+    pen.beginPath();
+    pen.roundRect(x - 23, middle - 13, 46, 26, 8);
+    pen.fill();
+    pen.beginPath();
+    pen.moveTo(x - 7, middle - side * 12);
+    pen.lineTo(x + 7, middle - side * 12);
+    pen.lineTo(x, tip);
+    pen.fill();
+    pen.font = `700 19px ${SMALL}`;
+    pen.textAlign = 'center';
+    pen.fillStyle = SUN;
+    pen.fillText('You', x, middle + 6.5);
+  }
+
+  /** A light finger that swipes from the ball towards the hole, again and again. */
+  #hint(ball: Ball, time: number): void {
+    const pen = this.#pen;
+    const s = this.frame.scale;
+    const beat = this.calm ? 0.6 : (time / 1.1) % 1;
+    const eased = beat * beat * (3 - 2 * beat);
+    const [cx, cy] = this.#course[ball.hole]!.cup;
+    const far = Math.hypot(cx - ball.x, cy - ball.y) || 1;
+    const [x0, y0] = this.place(ball);
+    const [x1, y1] = this.place({ x: ball.x + ((cx - ball.x) / far) * 190, y: ball.y + ((cy - ball.y) / far) * 190 });
+    const [x, y] = [x0 + (x1 - x0) * eased, y0 + (y1 - y0) * eased];
+    pen.globalAlpha = Math.min(1, 3 * (1 - beat));
+    pen.strokeStyle = 'rgba(255,255,255,.75)';
+    pen.lineWidth = 7 * s;
+    pen.lineCap = 'round';
+    pen.beginPath();
+    pen.moveTo(x0, y0);
+    pen.lineTo(x, y);
+    pen.stroke();
+    pen.fillStyle = 'rgba(255,255,255,.65)';
+    pen.beginPath();
+    pen.arc(x, y, 15 * s + 4, 0, TURN);
+    pen.fill();
+    pen.globalAlpha = 1;
+  }
+}

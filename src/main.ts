@@ -1,22 +1,73 @@
 import './style.css';
-import { gameTitle } from './title';
+import { Board } from './board/board.ts';
+import { DayBook, newDay } from './day/day.ts';
+import { ROBOTS } from './day/robots.ts';
+import { openStore } from './day/store.ts';
+import { button, make } from './dom.ts';
+import { Game } from './game/game.ts';
+import { openBoard, setSound, soundWasOff, StaffPanel } from './game/staff.ts';
+import { COURSE_VERSION } from './holes/index.ts';
+import { showSelftest } from './selftest/page.ts';
+import { unpack } from './sim/record.ts';
+import { Sound } from './sound.ts';
 
-const app = document.querySelector<HTMLDivElement>('#app');
+const root = document.querySelector<HTMLElement>('#app')!;
+const query = new URLSearchParams(location.search);
 
-if (!app) {
-  throw new Error('The app root is missing.');
+/** Canvas does not wait for fonts, so it has to be told when they are there. */
+function afterFonts(repaint: () => void): void {
+  void Promise.all(['400 30px "Lilita One"', '700 20px "Barlow Condensed"', '600 20px "Barlow Condensed"'].map((font) => document.fonts.load(font))).then(repaint, () => {});
 }
 
-app.innerHTML = `
-  <main class="title-screen">
-    <section class="title-card" aria-labelledby="game-title">
-      <p class="eyebrow">One-minute golf race</p>
-      <h1 id="game-title">${gameTitle}</h1>
-      <p class="instructions">Press the ball and flick it to the flag.</p>
-      <div class="tee" aria-hidden="true">
-        <span class="ball"></span>
-        <span class="flag">⚑</span>
-      </div>
-    </section>
-  </main>
-`;
+/** Keeps the screen on, where the browser allows it. */
+function stayAwake(): void {
+  const ask = () => void navigator.wakeLock?.request('screen').catch(() => {});
+  ask();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') ask();
+  });
+}
+
+function startBoard(): void {
+  const board = new Board(root);
+  document.title = 'Par in the Sky, second screen';
+  afterFonts(() => board.fontsReady());
+  board.run();
+  stayAwake();
+  Object.assign(window, { parInTheSky: { board } });
+}
+
+async function startGame(): Promise<void> {
+  const store = await openStore();
+  let day = await store.load();
+  if (!day) {
+    // A booth opens the file from disk and starts with an empty day. On the web a sample day shows what a full one looks like.
+    day = newDay(Date.now(), location.protocol !== 'file:' && !query.has('booth'));
+    await store.begin(day).catch(() => {});
+  }
+  const book = new DayBook(day, ROBOTS, COURSE_VERSION);
+  const sound = new Sound();
+  sound.on = !soundWasOff();
+  root.className = 'game';
+  const game = new Game(root, book, store, sound);
+  const staff = new StaffPanel(game, store, sound);
+
+  const soundButton = button('', () => {
+    setSound(sound, !sound.on);
+    nameSound();
+  });
+  const nameSound = () => { soundButton.textContent = `Sound: ${sound.on ? 'on' : 'off'}`; };
+  nameSound();
+  game.addToSide(make('div', { class: 'buttons' }, button('Open the second screen', () => openBoard(game)), soundButton, button('For the staff', () => staff.open())));
+
+  afterFonts(() => game.fontsReady());
+  game.run();
+  stayAwake();
+  // A handle for the browser tests and for curious people. The game itself never reads it.
+  const robots = (n: number) => unpack(ROBOTS[n % ROBOTS.length]!.flicks);
+  Object.assign(window, { parInTheSky: { game, book, store, robots } });
+}
+
+if (query.has('board')) startBoard();
+else if (query.has('selftest')) showSelftest(root);
+else void startGame();
