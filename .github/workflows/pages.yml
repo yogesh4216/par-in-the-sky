@@ -76,7 +76,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run e2e -- --trace off --project ${{ matrix.browser }} all-day
+      - run: npm run e2e -- all-day --trace off --project ${{ matrix.browser }}
         env:
           BROWSERS: all
           MINUTES: 60

@@ -35,7 +35,7 @@ The whole prompt was: `Hole 5 fails rule C. Fix it. Do not commit.` Nothing in i
 
 Then it tested the whole course, saw that all five rules pass, recorded the robots again, because old recordings do not fit a new hole, and ran all checks. The interesting line in the table is the third one. A person with a deadline might have kept that change, because it looks like a good idea. The numbers said no.
 
-Every test writes its numbers into a file, so this table does not come from an agent's memory. That was useful: Junie's own report was right, but it left out the change that it had taken back.
+Every test writes its numbers into a file, so this table does not come from an agent's memory. That was useful: Junie's own report was right, but it told only about the last change.
 
 ## Before that: checks first, then code
 
