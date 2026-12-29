@@ -1,0 +1,72 @@
+# How we built it, and how we know that it works
+
+Short version: we built the idea as a throwaway prototype, let two friends play it, wrote down what the finished game has to do, and wrote the checks before the code. Robot golfers test every hole. They are a tool for building, not a proof that people like the game.
+
+## The problem
+
+An event booth has little time and a lot of noise. A visitor stays for a minute or two, nobody reads instructions, a crowd stands behind the player, the Wi-Fi is bad or gone, and the staff has other things to do. Most small games fail there for simple reasons: they need an explanation, a login or a network, or they show an empty list of best times in the morning.
+
+So these were our rules: about one minute, one movement to learn, nothing to type, something to watch for the crowd, no network, and a course that is never empty.
+
+## Steps
+
+1. **Prototype (December 24).** A rough version of the golf race, in one file. Two friends of the author played it.
+2. **Spec and checks.** The prototype was thrown away. What stayed are a [spec](spec.md), [tasks with checks](tasks.md), and 63 recorded shots and 3 recorded races that the new physics has to repeat.
+3. **Physics (December 29).** Written by Junie against those checks.
+4. **Robot golfers and the lab.** They play the course before people do, and they check five rules.
+5. **The game around it**, with whole races in real browsers as tests.
+6. **Repair of the weakest hole**, by Junie, with the lab as its tool.
+7. **Course frozen**, because recorded balls only fit the course they were played on.
+
+## What people told us
+
+Two people, on December 24, with the prototype:
+
+| | Friend 1 | Friend 2 |
+|---|---|---|
+| Understood it at the start | no | only after playing several times |
+| Played to the end | yes | yes |
+| Races played | 3 | 3 |
+| Would play again | yes | yes |
+
+Two friends are not a study. But both said the same thing about the start, so we changed it: the goal now comes first, the visitor's own ball is shown next to the word "You", a light finger shows the movement, and the start button is itself the first swipe. **Nobody outside this project has tried the new start yet.**
+
+## What robots told us
+
+The numbers below come from `npm run lab`, with the finished course and seed 1. The same seed gives the same table on every computer.
+
+| Robots | Races | Middle time | 95% are faster than |
+|---|---|---|---|
+| pro | 200 | 32.8 s | 38.3 s |
+| typical | 800 | 47.9 s | 60.2 s |
+| beginner | 1,000 | 70.5 s | 90.1 s |
+
+| Rule for the course | Limit | Result |
+|---|---|---|
+| A. Middle time of typical robots | 45 to 75 s | 47.9 s |
+| B. 95% of typical robots | under 90 s | 60.2 s |
+| C. Beginners who are still on a hole after 20 seconds and get moved on | at most 5% on any hole | 4.8% on hole 7, less on all others |
+| D. Share of a race that one hole takes | 5 to 25% | 8 to 15% |
+| E. How often hands with about a third less error win | at least 70% | 72.6% |
+
+Rule E is the fairness rule: whoever shoots better should usually win, but not always, or nobody would play against a friend who is good at it.
+
+**What these numbers do not say.** A robot golfer sees the course, thinks for a moment and shoots with an unsteady hand. How unsteady, we decided: it is an assumption, not a measurement of people. Robots do not get confused, do not talk to friends and do not feel fun. So the lab can find a hole that is unfair or too slow. It cannot tell whether the game is good. For that, the game stores every race of a day, and `npm run report -- the-file.day.json` shows on which holes real visitors had trouble. It counts people only, never robots.
+
+## How we know that a race repeats exactly
+
+- The physics uses only + − × ÷, square roots and rounding. Browsers may calculate sine and cosine differently in the last digits, so it has its own. A test fails if any other function appears in it.
+- 63 shots and 3 whole races from the prototype have to come out the same.
+- We compared Junie's physics with a second version, written separately from the same spec: 2,000 races and 44 million steps. All races ended on the same step.
+- Whenever a visitor finishes, the game plays the recording back at once and compares the last step.
+- `?selftest` does it again in your own browser, with 242 races. It passes in the engines of Chrome, Firefox and Safari.
+
+## Tests
+
+With every push, GitHub runs types, 123 unit tests, the lab with its five rules, and whole races in three browser engines, with a mouse, a finger or only the keyboard. Some of them do what happens at a booth: the network goes away, somebody walks off in the middle of a race, the browser gets killed, a window is closed and opened again. In a long run, 200 races in a row used no more memory at the end than at the start.
+
+## What we did not test
+
+- A real event, with real visitors and noise.
+- A real iPhone or a real Safari. We used the engine behind Safari, on a Mac.
+- A big touch screen. A test plays a whole race with a finger at phone size, but nobody has stood in front of a large one.

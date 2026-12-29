@@ -88,3 +88,10 @@
 - Checked again in the main copy: the same robots byte for byte, and a full lab run passes all five rules. The tightest one is hole 7, where 4.8% of the beginners are moved on. The limit is 5%.
 - Price of the change: typical robots no longer make a hole in one here (7% before, 0% now).
 - **The course is frozen from here on.** Recorded balls only fit the course they were played on.
+
+## 2026-12-29 · A whole morning at the booth (second agent)
+
+- **200 races in a row:** no error, and 10.0 MB of memory after 5 races and after 200 races.
+- **One hour at normal speed**, new test `e2e/all-day.spec.ts`: one visitor after the other, with the second screen open. Some race again, some press "Next player", some just go, and every sixth walks away in the middle of a race. It runs on GitHub when a commit message says `[all day]`.
+- **300 balls** are now a test, too (`e2e/speed.spec.ts`): 95% of the pictures have to need less than 8 ms of work. Here it was 3.3 ms in a race and 1.8 ms in the day film.
+- **Mistake found by thinking like a judge:** whoever had looked at the sample day first still saw it behind `?booth`. The two days are now saved apart, with a test. The first version of that test failed, because it did not wait until the race was on the disk.
