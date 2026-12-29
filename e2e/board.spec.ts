@@ -8,7 +8,7 @@ const boardBall = (board: Page) => board.evaluate(() => {
 });
 
 for (const [name, address] of [['two windows of a file on disk', FROM_DISK], ['two windows of the web page', './']] as const) {
-  test(`${name}: the second screen shows a race live, without any network`, { tag: '@everywhere' }, async ({ page, context }) => {
+  test(`${name}: the second screen shows a race live, without any network`, { tag: '@everywhere' }, async ({ page, context, browserName }) => {
     test.slow();
     const errors = listenForErrors(page);
     await open(page, address);
@@ -30,8 +30,9 @@ for (const [name, address] of [['two windows of a file on disk', FROM_DISK], ['t
     expect(nowName).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
     await expect(board.locator('.tag')).toHaveText(nowName!);
 
-    // Close the board in the middle of the race and open it again: it catches up. Only the web page needs the network for that.
-    if (address !== FROM_DISK) await context.setOffline(false);
+    // Close the board in the middle of the race and open it again: it catches up. Only the web page needs the network for that,
+    // but the test version of WebKit cannot open files either while it is offline.
+    if (address !== FROM_DISK || browserName === 'webkit') await context.setOffline(false);
     await board.reload();
     await context.setOffline(true);
     await expect.poll(async () => (await boardBall(board))?.hole ?? -1).toBeGreaterThanOrEqual(2);

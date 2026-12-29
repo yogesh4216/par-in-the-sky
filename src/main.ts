@@ -38,11 +38,13 @@ function startBoard(): void {
 }
 
 async function startGame(): Promise<void> {
-  const store = await openStore();
+  // A booth opens the file from disk and starts with an empty day. On the web a sample day shows what a full one looks like,
+  // and `?booth` shows the empty one. Each of the two is saved for itself.
+  const booth = query.has('booth');
+  const store = await openStore(booth ? 'par-in-the-sky-booth' : 'par-in-the-sky');
   let day = await store.load();
   if (!day) {
-    // A booth opens the file from disk and starts with an empty day. On the web a sample day shows what a full one looks like.
-    day = newDay(Date.now(), location.protocol !== 'file:' && !query.has('booth'));
+    day = newDay(Date.now(), location.protocol !== 'file:' && !booth);
     await store.begin(day).catch(() => {});
   }
   const book = new DayBook(day, ROBOTS, COURSE_VERSION);

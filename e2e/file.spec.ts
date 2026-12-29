@@ -43,3 +43,17 @@ test('the self-test passes in this browser', { tag: '@everywhere' }, async ({ pa
   await expect(page.locator('h1')).toHaveText('This browser is exact');
   expect(errors).toEqual([]);
 });
+
+test('the sample day and the empty day of a booth are saved apart', async ({ page }) => {
+  const legend = page.locator('.legend');
+  await open(page, './');
+  await expect(legend).toContainText('239 robots, in place of visitors');
+  await open(page, './?booth');
+  await expect(legend).not.toContainText('visitors');
+  expect(await fastRaces(page, 0, 1)).toBe(1);
+  await open(page, './');
+  await expect(legend).toContainText('239 robots, in place of visitors');
+  await expect(legend).not.toContainText('from today');
+  await open(page, './?booth');
+  await expect(legend).toContainText('1 player from today');
+});

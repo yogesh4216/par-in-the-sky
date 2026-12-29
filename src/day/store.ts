@@ -15,7 +15,6 @@ export interface DayStore {
   spare(): Promise<Day | null>;
 }
 
-const NAME = 'par-in-the-sky';
 const about = ({ races: _, ...rest }: Day) => rest;
 
 const done = (change: IDBTransaction) => new Promise<void>((resolve, reject) => {
@@ -35,9 +34,9 @@ class DatabaseStore implements DayStore {
     this.#database = database;
   }
 
-  static open(): Promise<DatabaseStore> {
+  static open(name: string): Promise<DatabaseStore> {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open(NAME, 1);
+      const request = indexedDB.open(name, 1);
       request.onupgradeneeded = () => {
         request.result.createObjectStore('about');
         request.result.createObjectStore('races', { autoIncrement: true });
@@ -92,15 +91,17 @@ class DatabaseStore implements DayStore {
 
 class SimpleStore implements DayStore {
   readonly kind: 'simple' | 'memory';
+  readonly #name: string;
   readonly #keep: Pick<Storage, 'getItem' | 'setItem'>;
 
-  constructor(kind: 'simple' | 'memory', keep: Pick<Storage, 'getItem' | 'setItem'>) {
+  constructor(kind: 'simple' | 'memory', name: string, keep: Pick<Storage, 'getItem' | 'setItem'>) {
     this.kind = kind;
+    this.#name = name;
     this.#keep = keep;
   }
 
   #read(key: string): Day | null {
-    const text = this.#keep.getItem(`${NAME}-${key}`);
+    const text = this.#keep.getItem(`${this.#name}-${key}`);
     try {
       return text ? readDay(text) : null;
     } catch {
@@ -117,12 +118,12 @@ class SimpleStore implements DayStore {
   }
 
   async update(day: Day): Promise<void> {
-    this.#keep.setItem(`${NAME}-today`, writeDay(day));
+    this.#keep.setItem(`${this.#name}-today`, writeDay(day));
   }
 
   async begin(day: Day): Promise<void> {
     const before = this.#read('today');
-    if (before && before.races.length > 0) this.#keep.setItem(`${NAME}-spare`, writeDay(before));
+    if (before && before.races.length > 0) this.#keep.setItem(`${this.#name}-spare`, writeDay(before));
     await this.update(day);
   }
 
@@ -131,22 +132,22 @@ class SimpleStore implements DayStore {
   }
 }
 
-/** The best store this browser offers. */
-export async function openStore(): Promise<DayStore> {
+/** The best store this browser offers. Days with different names stay apart. */
+export async function openStore(name: string): Promise<DayStore> {
   try {
-    const store = await DatabaseStore.open();
+    const store = await DatabaseStore.open(name);
     await store.load();
     return store;
   } catch {
     // Some private windows have no database.
   }
   try {
-    localStorage.setItem(`${NAME}-test`, '1');
-    localStorage.removeItem(`${NAME}-test`);
-    return new SimpleStore('simple', localStorage);
+    localStorage.setItem(`${name}-test`, '1');
+    localStorage.removeItem(`${name}-test`);
+    return new SimpleStore('simple', name, localStorage);
   } catch {
     const memory = new Map<string, string>();
-    return new SimpleStore('memory', { getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
+    return new SimpleStore('memory', name, { getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
   }
 }
 
