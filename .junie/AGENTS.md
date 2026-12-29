@@ -14,6 +14,7 @@ Par in the Sky is a one-minute flick golf race for event booths. `docs/spec.md` 
 ## Code
 
 - TypeScript in strict mode, canvas 2D, no game framework.
+- Imports name the file with its ending (`./step.ts`, `./hole.json` with `{ type: 'json' }`), so Node can run `tools` without a build.
 - The finished game loads nothing from the network. Fonts and sounds are part of the build.
 - `src/sim`: physics and recording. Pure functions. No page access, no clock, no `Math.random`, and only the maths allowed in section 3 of the spec.
 - `src/robots`: robot golfers. Randomness comes from a seeded generator that is passed in.
