@@ -1,22 +1,24 @@
 # Par in the Sky: what to build
 
-Origin: a throwaway prototype and this document were made with an AI agent. The code in this repository is new and is written in WebStorm with Junie. Physics rules, hole shapes and reference shots below come from the prototype, because that is the version people tried.
+Origin: a throwaway prototype and this document were made with an AI agent. The code in this repository is new. Junie and a second AI agent wrote it, and `docs/log.md` says who wrote what. Physics rules, hole shapes and reference shots below come from the prototype, because that is the version people tried.
+
+Last change: December 29, after two friends had tried the prototype. Changes since the first version are marked with **New**.
 
 ## 1. The game
 
-A one-minute golf race for event booths. The player presses the ball and flicks it, over nine small greens on clouds. Everyone who played today races along as a recorded ball. The clock never stops. A second screen shows all nine holes with every ball on them.
+A one-minute golf race for event booths. The player presses the ball and flicks it, over nine small greens on clouds. (On the screen we say "swipe", because everybody knows that word from their phone.) Everyone who played today races along as a recorded ball. The clock never stops. A second screen shows all nine holes with every ball on them.
 
 It has to work for someone who has never seen it, with a crowd behind them, on a computer with no Wi-Fi, all day, without staff touching it.
 
 ## 2. One visit
 
-1. **Title.** Today's balls race in the background. A card shows the name, one sentence ("Press the ball and flick it to the flag") and a start lane with a ball. Flicking that ball starts the race, so the start teaches the control. Clicking the flag or pressing Enter also starts.
+1. **Title.** Today's balls race in the background. A card shows the name, the goal, who is who, and a start lane with a ball. Flicking that ball starts the race, so the start teaches the control. Clicking the flag or pressing Enter also starts. **New:** the goal comes first ("Get your ball into 9 holes. Be the fastest!"), then a picture of the visitor's own ball next to "You" and the other balls next to what they are. Both first players had not understood the goal.
 2. **Countdown.** 3, 2, 1 in about two seconds, then "Go!".
-3. **Race.** Nine holes. Always visible: clock, hole number, live rank ("37th of 240"). When a ball drops, the next hole slides in.
+3. **Race.** Nine holes. Always visible: clock, hole number, live rank ("37th of 240"). When a ball drops, the next hole slides in. **New:** until the first shot, the visitor's ball has a tag "You" and a light finger shows the movement.
 4. **End card.** Rank, time, difference to par, holes in one, the player's ball name, one tip. Buttons: "Race again" and "Next player".
 5. **Reset.** Back to the title after 25 seconds without input in a race, or 30 seconds on the end card. A race stops at 120 seconds.
 
-**Par** is the middle time of today's races. **The tip** says how the flicks missed. For every flick that stayed out, replay it aimed 2 to 8 degrees left or right, 6 to 24% softer, or 6 to 28% harder. Report the one change that would have dropped the most balls, if it is at least two. Say how the flicks missed. Do not say the game improves aim.
+**Par** is the middle time of today's visitors. **New:** until five of them have finished, the robots set par, and the card says so. **The tip** says how the flicks missed. For every flick that stayed out, replay it aimed 2 to 8 degrees left or right, 6 to 24% softer, or 6 to 28% harder. Report the one change that would have dropped the most balls, if it is at least two. Say how the flicks missed. Do not say the game improves aim.
 
 **Names.** Every race gets a random two-word name such as "Lucky Otter". Nobody types anything, and no personal data is stored. No name repeats within a day.
 
@@ -85,6 +87,8 @@ A ball has: hole, x, y, vx, vy, height z, vz, mode (rolling, air, falling, holed
 - Power = min(1, (speed ÷ 5.5)^0.7), with speed in stage heights per second. A stage height is the shorter side of the play area. Under 0.22 the ball is put down, not shot.
 - Trackpads: tap the ball, then move without holding, within 1.6 seconds.
 - Portrait phones show the course standing up, tee at the bottom.
+- **New:** dragging never selects text, scrolls the page or opens a menu.
+- **New, keyboard:** the left and right arrow keys turn the aim, which starts at the cup. Holding the space bar holds the ball and builds up power, from nothing to full in 1.3 seconds and down again. Letting go shoots. The recording is the same kind of flick.
 
 ## 6. Recording and the crowd
 
@@ -93,6 +97,8 @@ A ball has: hole, x, y, vx, vy, height z, vz, mode (rolling, air, falling, holed
 - The **course version** is a hash of the nine hole files. Races from another version stay in the file but do not race, because their flicks no longer fit.
 - Live rank: count the balls that are further along (hole first, then distance to the cup).
 - An empty day starts with 60 robot balls in grey. Each visitor replaces one. The rank says how many are robots: "12th of 60, 41 of them robots".
+- **New:** robots have a dark visor with two bright eyes, people's balls are plain. So nobody has to read anything to tell them apart.
+- **New, sample day:** opened from the web, the page starts with 239 coloured robots that stand in for visitors, so that a judge sees a full day. It says so on the title, in the race, on the end card, in the list and on the second screen. Opened from disk or with `?booth`, a day starts empty.
 - Label the ball directly ahead of the player with its name.
 - Show up to 1,000 balls.
 
@@ -100,14 +106,17 @@ A ball has: hole, x, y, vx, vy, height z, vz, mode (rolling, air, falling, holed
 
 The same page with `?board`, in a second window on a second monitor. The windows talk over `BroadcastChannel`, which also works for two windows of the same file opened from disk.
 
+**New:** only the day and the movements of the player's hand travel between the windows. The second screen runs the same physics itself, a quarter of a second behind the player. It can be closed and opened in the middle of a race.
+
 It shows all nine holes with every ball, today's ten best times, the number of visitors, par, and the last visitor's name and rank. It must be readable from five metres: no text under 28 px on a 1920 × 1080 screen. The current player's ball is large and has a ring.
 
 ## 8. Saved day and staff panel
 
 - Save every race the moment it ends. After a crash or power cut the day is still there.
-- The staff panel opens by holding S for two seconds. It has: new day (asks twice), save day file, load day file, sound on or off, open second screen, record a golden ball.
+- The staff panel opens by holding S for two seconds, or a finger in the top left corner for three. It has: new day (asks twice), save day file, load day file, sound on or off, open second screen, record a golden ball.
 - **Golden ball:** a race by a guest or staff member, always shown in gold. The end card says whether the visitor beat it.
 - **Day film:** all of today's balls race at once, without a player, with the final table at the end.
+- **New:** a new day keeps the day before as a spare, in case somebody pressed the wrong button.
 
 ## 9. Robots and the lab
 
@@ -135,7 +144,7 @@ The seed decides everything, so a lab run can be repeated.
 | B. Typical robots, 95% of races | under 90 s | 63 s |
 | C. Beginners moved on by the 20 s limit, on any one hole | at most 5% | **fails: hole 5 has 9.6%**, hole 7 has 4.8% |
 | D. Share of a typical race spent on one hole | 5 to 25% | 8 to 14% |
-| E. A hand with a third less error wins against a typical one | at least 70% of 400 races | 75% |
+| E. A hand with about a third less error (direction 0.040 rad, power 7%) wins against a typical one | at least 70% of races | 75% |
 
 ## 10. Look and sound
 

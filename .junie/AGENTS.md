@@ -19,8 +19,11 @@ Par in the Sky is a one-minute flick golf race for event booths. `docs/spec.md` 
 - `src/sim`: physics and recording. Pure functions. No page access, no clock, no `Math.random`, and only the maths allowed in section 3 of the spec.
 - `src/robots`: robot golfers. Randomness comes from a seeded generator that is passed in.
 - `src/holes/*.json`: everything about a hole. No hole coordinates anywhere else.
-- `src/input`, `src/view`, `src/board`, `src/day`: flick reading, drawing, second screen, saved day.
-- `tools`: the lab, the report and the lab server.
+- `src/game`: one visit from title to end card, the race with its crowd, the staff panel.
+- `src/input`, `src/view`, `src/board`, `src/day`, `src/selftest`: reading the hand, drawing, second screen, saved day, self-test.
+- `src/robots/recorded-races.json` is made by `npm run robots`. Run it again after every change of a hole, otherwise a test fails.
+- `tools`: the lab, the report, the robot recorder and the lab server.
+- `tests`: unit tests (`npm run test`). `e2e`: whole races in real browsers (`npm run e2e`).
 - Small files and plain names. Comment only where the reason is not obvious.
 
 ## Limits

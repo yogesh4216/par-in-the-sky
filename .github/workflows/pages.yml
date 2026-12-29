@@ -34,11 +34,15 @@ jobs:
 
   # Whole races in the engines of Chrome, Firefox and Safari.
   browsers:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.system }}
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        include:
+          - { browser: chromium, system: ubuntu-latest }
+          - { browser: firefox, system: ubuntu-latest }
+          # On a Mac, because that is where Safari lives.
+          - { browser: webkit, system: macos-latest }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

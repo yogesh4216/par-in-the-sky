@@ -117,7 +117,13 @@ export class StaffPanel {
       this.#askTwice('New day', `Really? ${visitors === 0 ? 'The course starts again' : `The balls of ${count(visitors, 'player')} leave the course`}.`, 'Yes, start a new day', () => game.changeDay(newDay(Date.now(), false))),
       ...(day.sample ? [] : [this.#askTwice('Sample day', 'Really? Robots stand in for visitors, and the balls of today leave the course.', 'Yes, show the sample day', () => game.changeDay(newDay(Date.now(), true)))]),
       ...(spare ? [this.#askTwice(`Back to the day before (${count(spare.races.length, 'player')})`, 'Really? Today and the day before change places.', 'Yes, go back', () => game.changeDay(spare))] : []),
-    ), line(button('Close', () => this.#dialog.close(), 'go')));
+    ));
+    if (location.protocol !== 'file:') {
+      parts.push(make('h3', {}, 'For a booth'), make('p', {}, 'The whole game is one file. Copy it to the computer of the booth and open it there. It needs no network.'), line(
+        make('a', { class: 'button', href: location.pathname, download: 'par-in-the-sky.html' }, 'Download the booth file'),
+      ));
+    }
+    parts.push(line(button('Close', () => this.#dialog.close(), 'go')));
     this.#dialog.replaceChildren(...parts);
   }
 

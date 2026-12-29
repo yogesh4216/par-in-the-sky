@@ -13,6 +13,8 @@ export function listenForErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
+    // Firefox repairs a small mistake inside the font file Lilita One, and says so.
+    if (message.text().includes('downloadable font: glyf')) return;
     if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
   });
   return errors;

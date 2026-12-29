@@ -1,5 +1,7 @@
-import { statSync } from 'node:fs';
+import { mkdtempSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { fastRaces, FROM_DISK, listenForErrors, open } from './helpers.ts';
 
@@ -13,6 +15,25 @@ test('the booth file is under 2 MB and asks the network for nothing', { tag: '@e
   expect(await fastRaces(page, 0, 1)).toBe(1);
   expect(asked).toEqual([]);
   expect(await page.evaluate(() => document.fonts.check('400 30px "Lilita One"'))).toBe(true);
+});
+
+test('the web page gives out the booth file, and that file starts with an empty day', async ({ page, context }) => {
+  await open(page, './');
+  await expect(page.locator('.legend')).toContainText('239 robots, in place of visitors');
+  await page.getByRole('button', { name: 'Staff' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download the booth file' }).click()]);
+  expect(download.suggestedFilename()).toBe('par-in-the-sky.html');
+  const folder = mkdtempSync(join(tmpdir(), 'par-'));
+  try {
+    const file = join(folder, 'par-in-the-sky.html');
+    await download.saveAs(file);
+    const booth = await context.newPage();
+    await open(booth, pathToFileURL(file).href);
+    await expect(booth.locator('.legend')).not.toContainText('visitors');
+    expect(await fastRaces(booth, 0, 1)).toBe(1);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 test('the self-test passes in this browser', { tag: '@everywhere' }, async ({ page }) => {

@@ -12,6 +12,7 @@ import type { Sound } from '../sound.ts';
 import { Effects } from '../view/effects.ts';
 import { makeLane, type Lane } from '../view/lane.ts';
 import { CourseMap } from '../view/map.ts';
+import { Pace } from '../view/pace.ts';
 import { Stage } from '../view/stage.ts';
 import { count, nth, seconds } from '../words.ts';
 import { endCard, filmCard, titleCard } from './cards.ts';
@@ -53,6 +54,7 @@ export class Game {
   readonly #calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   readonly #hand: { cancel(): void };
   readonly #keys = new Keys();
+  readonly #pace = new Pace();
   readonly #view = make('section', { class: 'stage' });
   readonly #clock = make('b', {}, '0.0');
   readonly #holeText = make('span', {}, 'Hole 1 of 9');
@@ -146,6 +148,8 @@ export class Game {
       const near = Math.hypot(event.offsetX - bx, event.offsetY - by) <= this.#reach();
       course.style.cursor = near ? 'grab' : 'default';
     });
+    // Browsers block sound until somebody presses something. A moving mouse does not count.
+    for (const name of ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const) window.addEventListener(name, () => this.#sound.wake(), true);
     window.addEventListener('keydown', (event) => {
       this.touched();
       if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLInputElement) return;
@@ -201,20 +205,21 @@ export class Game {
     this.stage.calm = this.#effects.calm = this.#calm.matches;
   }
 
-  /** Any sign of life. It also allows sound, which browsers block until somebody touches the page. */
+  /** Any sign of life. */
   touched(): void {
     this.#idle = 0;
     this.#touchedHole = this.race.me?.hole ?? 0;
-    this.#sound.wake();
   }
 
   /** Lets the page run by itself. Tests and the video move it step by step instead. */
   run(): void {
     const frame = (now: number) => {
       requestAnimationFrame(frame);
-      // After a pause of the browser the race goes on where it was, it does not jump.
-      this.advance(Math.min(0.1, Math.max(0, (now - this.#last) / 1000)));
+      const gap = Math.max(0, now - this.#last);
       this.#last = now;
+      if (this.#pace.picture(gap)) this.stage.sharpen(this.#pace.sharpness);
+      // After a pause of the browser the race goes on where it was, it does not jump.
+      this.advance(Math.min(0.1, gap / 1000));
       this.draw(now / 1000);
     };
     requestAnimationFrame(frame);
@@ -583,7 +588,7 @@ export class Game {
 
   /** Paint again what was painted before the fonts arrived. */
   fontsReady(): void {
-    this.stage.repaint();
+    this.#map.repaint();
     this.#layout();
   }
 

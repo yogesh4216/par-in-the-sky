@@ -6,13 +6,21 @@ import { INK, SUN } from './colours.ts';
 import type { Effects } from './effects.ts';
 import { stageFrame, type Area, type Frame } from './frame.ts';
 import { drawFlag, drawHoleLive } from './hole.ts';
-import { drawIsland } from './island.ts';
+import { drawIsland, islandArea } from './island.ts';
+import { density } from './pace.ts';
 import { makeSky, type Sky } from './sky.ts';
 
 const TURN = Math.PI * 2;
 /** Seconds for one hole to slide out and the next one in. */
 const SLIDE = 0.42;
 const SMALL = '"Barlow Condensed", "Arial Narrow", sans-serif';
+/** Pictures between two holes that are painted ahead of time. */
+const AHEAD = 10;
+
+/** A hole painted once, and where it goes on the screen. */
+interface Island extends Area {
+  readonly image: HTMLCanvasElement;
+}
 
 /** What the player's hand is doing, for the picture. */
 export interface HandView {
@@ -35,8 +43,11 @@ export class Stage {
   height = 1;
   frame: Frame;
   #density = 1;
+  /** Share of the full resolution. Slow computers get less. */
+  #sharpness = 1;
   #sky: Sky | null = null;
-  #islands = new Map<number, HTMLCanvasElement>();
+  #islands = new Map<number, Island>();
+  #sinceAhead = 0;
   #sprites: Sprites;
   /** The hole on the screen, or the two while one slides out. */
   #hole = 0;
@@ -56,17 +67,25 @@ export class Stage {
   resize(width: number, height: number, free: Area): void {
     this.width = width;
     this.height = height;
-    this.#density = Math.min(2, window.devicePixelRatio || 1);
-    this.canvas.width = Math.round(width * this.#density);
-    this.canvas.height = Math.round(height * this.#density);
     this.frame = stageFrame(free);
-    this.#sprites = paintSprites(Math.max(5, BALL_RADIUS * this.frame.scale), this.#density);
-    this.#sky = null;
-    this.#islands.clear();
+    this.#prepare();
   }
 
-  /** Forget painted holes, for example after the fonts have arrived. */
-  repaint(): void {
+  sharpen(share: number): void {
+    this.#sharpness = share;
+    this.#prepare();
+  }
+
+  #prepare(): void {
+    this.#density = density(this.#sharpness);
+    const [across, down] = [Math.round(this.width * this.#density), Math.round(this.height * this.#density)];
+    if (this.canvas.width !== across || this.canvas.height !== down) {
+      // This also wipes the canvas, so it happens only when it has to.
+      this.canvas.width = across;
+      this.canvas.height = down;
+      this.#sky = null;
+    }
+    this.#sprites = paintSprites(Math.max(5, BALL_RADIUS * this.frame.scale), this.#density);
     this.#islands.clear();
   }
 
@@ -113,24 +132,44 @@ export class Stage {
     return [this.frame.x(ball.x, ball.y), this.frame.y(ball.x, ball.y)];
   }
 
-  #island(hole: number): HTMLCanvasElement {
-    let image = this.#islands.get(hole);
-    if (!image) {
-      image = document.createElement('canvas');
-      image.width = this.canvas.width;
-      image.height = this.canvas.height;
-      const pen = image.getContext('2d')!;
-      pen.scale(this.#density, this.#density);
-      drawIsland(pen, this.#course[hole]!, this.frame);
-      this.#islands.set(hole, image);
+  #island(number: number): Island {
+    const painted = this.#islands.get(number);
+    if (painted) return painted;
+    const hole = this.#course[number]!;
+    const dense = this.#density;
+    const area = islandArea(hole, this.frame);
+    // On whole pixels of the display, so that nothing gets blurred.
+    const [left, top] = [Math.floor(area.left * dense) / dense, Math.floor(area.top * dense) / dense];
+    const image = document.createElement('canvas');
+    image.width = Math.ceil((area.left + area.width - left) * dense);
+    image.height = Math.ceil((area.top + area.height - top) * dense);
+    const pen = image.getContext('2d')!;
+    pen.scale(dense, dense);
+    pen.translate(-left, -top);
+    drawIsland(pen, hole, this.frame);
+    const island = { image, left, top, width: image.width / dense, height: image.height / dense };
+    this.#islands.set(number, island);
+    return island;
+  }
+
+  /** Paints the holes that come next, one at a time, so that no slide has to wait for one. */
+  #paintAhead(): void {
+    if (this.#slide < 1 || ++this.#sinceAhead < AHEAD) return;
+    this.#sinceAhead = 0;
+    for (let i = 1; i < this.#course.length; i++) {
+      const next = (this.#hole + i) % this.#course.length;
+      if (this.#islands.has(next)) continue;
+      // Browsers paint a canvas only when it is used. This one pixel disappears behind the sky.
+      this.#pen.drawImage(this.#island(next).image, 0, 0, 1, 1);
+      return;
     }
-    return image;
   }
 
   draw(race: Race, ahead: Runner | null, hand: HandView, effects: Effects, time: number): void {
     const pen = this.#pen;
     const seconds = this.calm ? 0 : time;
     pen.setTransform(this.#density, 0, 0, this.#density, 0, 0);
+    this.#paintAhead();
     this.#sky ??= makeSky(this.width, this.height, this.#density);
     this.#sky.draw(pen, seconds);
     if (this.#slide < 1) {
@@ -148,7 +187,8 @@ export class Stage {
     const mine = me && me.hole === number && me.mode !== 'done' ? me : null;
     pen.save();
     pen.translate(shift, 0);
-    pen.drawImage(this.#island(number), 0, 0, this.width, this.height);
+    const island = this.#island(number);
+    pen.drawImage(island.image, island.left, island.top, island.width, island.height);
     drawHoleLive(pen, hole, this.frame, race.tick, mine ? cupRadius(mine, race.tick) : 25, seconds);
     for (const runner of race.runners) {
       const { ball } = runner.playback;

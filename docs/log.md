@@ -56,3 +56,12 @@
 - Two friends had tried the prototype on December 24. Both said they did not understand it at the start, and both wanted to play again. So the start now says the goal, shows who is who, and marks the visitor's ball with "You".
 - Found by the checks: a day file that holds only `null` crashed the loader; the second screen never heard about the last moments of a race; somebody who left on hole 1 was counted on hole 2.
 - A race recorded while the time limit takes the ball out of the hand would have played back differently. Found by thinking about it, now covered by 150 races with clumsy random hands.
+
+2026-12-29 — Three browser engines (second agent)
+
+- The browser tests now also run in the engines of Firefox and Safari, on GitHub, with every push. The first run passed in Chrome's engine and failed in the two others.
+- Firefox: the game asked for sound with every movement of the mouse, and Firefox complained 41,000 times in one test. Now only a press, a touch or a key asks.
+- Safari: 6 pictures a second on GitHub's Linux computer and 29 on its Mac, with gaps of up to 0.8 seconds, because holes were painted in the moment they were needed. Now the next holes are painted ahead of time, one after the other. On the same Mac it is 60 pictures a second.
+- New rule for slow computers: when fewer than 38 pictures a second arrive, the picture gets less sharp step by step, as long as that really helps.
+- Playing with the keyboard is new, too: arrow keys aim, the space bar builds up power.
+- The report of a day (`npm run report`) is ready. It waits for a day with real people.
