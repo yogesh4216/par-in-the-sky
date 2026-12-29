@@ -7,4 +7,6 @@ export default defineConfig({
   build: {
     assetsInlineLimit: 100_000_000,
   },
+  // The browser tests in e2e belong to Playwright.
+  test: { include: ['tests/**/*.test.ts'] },
 });
