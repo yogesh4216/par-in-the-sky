@@ -146,6 +146,8 @@ export class Game {
       const near = Math.hypot(event.offsetX - bx, event.offsetY - by) <= this.#reach();
       course.style.cursor = near ? 'grab' : 'default';
     });
+    // Browsers block sound until somebody presses something. A moving mouse does not count.
+    for (const name of ['pointerdown', 'pointerup', 'touchend', 'keydown'] as const) window.addEventListener(name, () => this.#sound.wake(), true);
     window.addEventListener('keydown', (event) => {
       this.touched();
       if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLInputElement) return;
@@ -201,11 +203,10 @@ export class Game {
     this.stage.calm = this.#effects.calm = this.#calm.matches;
   }
 
-  /** Any sign of life. It also allows sound, which browsers block until somebody touches the page. */
+  /** Any sign of life. */
   touched(): void {
     this.#idle = 0;
     this.#touchedHole = this.race.me?.hole ?? 0;
-    this.#sound.wake();
   }
 
   /** Lets the page run by itself. Tests and the video move it step by step instead. */

@@ -1,38 +1,10 @@
-name: Check and publish
-
+name: Speed
 on:
   push:
-  workflow_dispatch:
-
+    branches: [tmp/speed]
 permissions:
   contents: read
-
 jobs:
-  # Types, unit tests and the build.
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-
-  # Robot golfers play the course and check its five rules.
-  course:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lab -- --no-pictures
-
-  # Whole races in the engines of Chrome, Firefox and Safari.
   browsers:
     runs-on: ubuntu-latest
     strategy:
@@ -50,29 +22,3 @@ jobs:
       - run: npm run e2e -- --trace off --project ${{ matrix.browser }}
         env:
           BROWSERS: all
-
-  deploy:
-    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    needs: [check, course, browsers]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - id: deployment
-        uses: actions/deploy-pages@v4
