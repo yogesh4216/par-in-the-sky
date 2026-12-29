@@ -122,3 +122,4 @@
 | Safari | 40 | 8 | 0 |
 
 - Every one of these races was on the disk and played back to the same tick.
+- The hour ran on the version just before the four small repairs above. All other tests ran again after them, in the same three engines.
