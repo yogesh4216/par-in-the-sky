@@ -65,3 +65,26 @@
 - New rule for slow computers: when fewer than 38 pictures a second arrive, the picture gets less sharp step by step, as long as that really helps.
 - Playing with the keyboard is new, too: arrow keys aim, the space bar builds up power.
 - The report of a day (`npm run report`) is ready. It waits for a day with real people.
+
+2026-12-29 — Fix Hole 5 (Junie CLI)
+
+- Fixed Hole 5 failing rule C (beginners timed out at 12.0%).
+- Widened the middle land segment radius from 205 to 250 in `src/holes/5-pinball.json` to prevent balls from flying off the edges after hitting bumpers.
+- Verified rule C and all course rules A to E pass successfully via `npm run lab` and `npm run check`.
+
+2026-12-29 — Task 9: the lab as Junie's own tool (second agent)
+
+- Built the tool `robot-lab` (`tools/lab-server.ts`) and the skill `fix-a-hole`. Then Junie got one line in a new session: "Hole 5 fails rule C. Fix it. Do not commit." It found the skill and the tool without any help.
+- Every test wrote its numbers to a file. Junie's report was right but left out the table and the change it took back, so here is what really happened. 1,000 beginner robots played the hole each time:
+
+| Change | Moved on after 20 s | Fell | Middle time |
+|---|---|---|---|
+| before | 12.0% | 70% | 9.5 s |
+| 1. The narrow start and the wide middle now meet: kept | 9.0% | 71% | 10.1 s |
+| 2. The wide middle is longer: taken back | 12.4% | 72% | 11.4 s |
+| 3. The middle is wider, 250 in place of 205: kept | 1.1% | 48% | 7.8 s |
+
+- It then ran the whole course (all five rules pass), recorded the robots again and ran `npm run check`. The job took 28 minutes, most of them waiting for busy free models.
+- Checked again in the main copy: the same robots byte for byte, and a full lab run passes all five rules. The tightest one is hole 7, where 4.8% of the beginners are moved on. The limit is 5%.
+- Price of the change: typical robots no longer make a hole in one here (7% before, 0% now).
+- **The course is frozen from here on.** Recorded balls only fit the course they were played on.
