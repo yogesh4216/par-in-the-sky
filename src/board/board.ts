@@ -6,6 +6,7 @@ import { Race, type HandAct } from '../game/race.ts';
 import { COURSE, COURSE_VERSION } from '../holes/index.ts';
 import { ballPicture } from '../view/balls.ts';
 import { CourseMap } from '../view/map.ts';
+import { Pace } from '../view/pace.ts';
 import { makeSky, type Sky } from '../view/sky.ts';
 import { count, nth, seconds } from '../words.ts';
 import { Link, type FromBoard, type FromGame, type LastVisitor } from './link.ts';
@@ -23,6 +24,7 @@ export class Board {
   readonly #sky = make('canvas', { class: 'sky', 'aria-hidden': 'true' });
   readonly #mapCanvas = make('canvas', { class: 'map', role: 'img', 'aria-label': 'All nine holes with every ball on them' });
   readonly #map: CourseMap;
+  readonly #pace = new Pace();
   readonly #people = make('p', { class: 'people' });
   readonly #now = make('div', { class: 'now' });
   readonly #nowName = make('b');
@@ -77,8 +79,10 @@ export class Board {
   run(): void {
     const frame = (now: number) => {
       requestAnimationFrame(frame);
-      this.advance(Math.min(0.25, Math.max(0, (now - this.#last) / 1000)), now);
+      const gap = Math.max(0, now - this.#last);
       this.#last = now;
+      if (this.#pace.picture(gap)) this.#layout();
+      this.advance(Math.min(0.25, gap / 1000), now);
       this.draw(now / 1000);
     };
     requestAnimationFrame(frame);
@@ -170,13 +174,14 @@ export class Board {
   #layout(): void {
     const { clientWidth: width, clientHeight: height } = this.#root;
     if (!width || !height) return;
-    const density = Math.min(2, window.devicePixelRatio || 1);
+    const density = Math.min(2, window.devicePixelRatio || 1) * this.#pace.sharpness;
     this.#sky.width = Math.round(width * density);
     this.#sky.height = Math.round(height * density);
     // Between holes 2 and 3, away from every word.
     this.#backdrop = makeSky(width, height, density, [0.455, 0.2]);
     const size = Math.min(height / 1080, width / 1920);
     this.#map.look = { dot: 5.5 * size, me: 17 * size, number: 40 * size };
+    this.#map.sharpness = this.#pace.sharpness;
     this.#map.resize();
   }
 
@@ -204,6 +209,7 @@ export class Board {
   }
 
   fontsReady(): void {
+    this.#map.repaint();
     this.#layout();
   }
 

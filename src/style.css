@@ -50,7 +50,8 @@ p {
   margin: 0;
 }
 
-button {
+button,
+a.button {
   min-height: 48px;
   padding: 0 20px;
   border: 0;
@@ -60,6 +61,12 @@ button {
   font: 600 17px/1.2 Barlow, 'Segoe UI', sans-serif;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 
 button.go {
@@ -77,6 +84,7 @@ button:disabled {
 }
 
 button:focus-visible,
+a.button:focus-visible,
 input:focus-visible,
 .lane:focus-visible {
   outline: 3px solid var(--ink);

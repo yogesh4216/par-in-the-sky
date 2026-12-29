@@ -1,6 +1,6 @@
 import { distanceToLand } from '../sim/land.ts';
 import type { Hole } from '../sim/types.ts';
-import type { Frame } from './frame.ts';
+import { bounds, type Area, type Frame } from './frame.ts';
 
 const TURN = Math.PI * 2;
 type Pen = CanvasRenderingContext2D;
@@ -32,6 +32,16 @@ function puffs(hole: Hole): [number, number, number][] {
   }
   // Points inside another piece of land would put clouds on the grass.
   return edge.filter(([x, y]) => distanceToLand(hole, x, y) > -3).map(([x, y], i) => [x, y, 19 + 17 * steady(hole.cup[1] * 7 + i)]);
+}
+
+/** The part of the screen that a painted hole needs, with its cloud. */
+export function islandArea(hole: Hole, frame: Frame): Area {
+  const [left, top, right, bottom] = bounds(hole);
+  const [xs, ys] = [[frame.x(left, top), frame.x(right, bottom)], [frame.y(left, top), frame.y(right, bottom)]];
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  // The largest puff has a radius of 36, and the lowest layer of the cloud lies 46 further down.
+  const [around, below] = [42 * frame.scale, 86 * frame.scale];
+  return { left: x - around, top: y - around, width: Math.max(...xs) - x + 2 * around, height: Math.max(...ys) - y + around + below };
 }
 
 /** Traces the outline of the land, grown by a few units. */

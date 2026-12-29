@@ -9,7 +9,8 @@ export class Sound {
   wake(): void {
     try {
       this.#context ??= new AudioContext();
-      if (this.#context.state === 'suspended') void this.#context.resume();
+      // A browser may refuse, or the page may close before it answers. Then the game goes on without sound.
+      if (this.#context.state !== 'running') this.#context.resume().catch(() => {});
     } catch {
       this.#context = null;
     }

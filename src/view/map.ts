@@ -24,6 +24,8 @@ export class CourseMap {
   readonly #course: Course;
   /** Set it before `resize`. */
   look: MapLook;
+  /** Share of the full resolution, for slow computers. Set it before `resize`. */
+  sharpness = 1;
   #ground: HTMLCanvasElement | null = null;
   #frames: Frame[] = [];
   #width = 0;
@@ -38,11 +40,13 @@ export class CourseMap {
   }
 
   resize(): void {
-    this.#width = this.#canvas.clientWidth;
-    this.#height = this.#canvas.clientHeight;
+    const { clientWidth: width, clientHeight: height } = this.#canvas;
+    const density = Math.min(2, window.devicePixelRatio || 1) * this.sharpness;
+    // Nine painted holes are worth keeping.
+    if (this.#ground && width === this.#width && height === this.#height && density === this.#density) return;
+    [this.#width, this.#height, this.#density] = [width, height, density];
     this.#ground = null;
-    if (!this.#width || !this.#height) return;
-    this.#density = Math.min(2, window.devicePixelRatio || 1);
+    if (!width || !height) return;
     this.#canvas.width = Math.round(this.#width * this.#density);
     this.#canvas.height = Math.round(this.#height * this.#density);
 
@@ -53,6 +57,11 @@ export class CourseMap {
     const scale = Math.min((cellWidth - 6) / widest, (cellHeight - 6) / highest);
     this.#frames = boxes.map(([left, top, right, bottom], i) =>
       makeFrame(scale, false, ((i % 3) + 0.5) * cellWidth, (Math.floor(i / 3) + 0.5) * cellHeight, (left + right) / 2, (top + bottom) / 2));
+  }
+
+  /** Paint the holes again, for example after the fonts have arrived. */
+  repaint(): void {
+    this.#ground = null;
   }
 
   /** Where a ball is on this map, in pixels. */
