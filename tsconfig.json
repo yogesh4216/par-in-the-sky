@@ -31,6 +31,7 @@
     "tests",
     "tools",
     "e2e",
+    "video",
     "vite.config.ts"
   ]
 }

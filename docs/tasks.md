@@ -130,3 +130,12 @@ Build: README for judges (the short version first, then how to try it in two min
 - [x] Results of robots and people are kept apart.
 - [x] They say what was made with a second AI agent.
 - [x] `npm run check` passes on a fresh copy of the repository.
+
+## Task 14. The film
+
+Build: a film of less than three minutes that shows the real game on its screen, the second screen without a network, and what Junie did. A script makes it, so it can be made again after a change (`video/README.md`).
+
+- [x] It is shorter than three minutes: 2:21.
+- [x] It shows only the real pages and real numbers. Where robots play the visitors, it says so.
+- [x] Everything in it is our own or free to use: pictures, music, sounds, fonts, voice.
+- [ ] Person: put it on YouTube, and put the link into the README.

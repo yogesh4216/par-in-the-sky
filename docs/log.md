@@ -95,3 +95,10 @@
 - **One hour at normal speed**, new test `e2e/all-day.spec.ts`: one visitor after the other, with the second screen open. Some race again, some press "Next player", some just go, and every sixth walks away in the middle of a race. It runs on GitHub when a commit message says `[all day]`.
 - **300 balls** are now a test, too (`e2e/speed.spec.ts`): 95% of the pictures have to need less than 8 ms of work. Here it was 3.3 ms in a race and 1.8 ms in the day film.
 - **Mistake found by thinking like a judge:** whoever had looked at the sample day first still saw it behind `?booth`. The two days are now saved apart, with a test. The first version of that test failed, because it did not wait until the race was on the disk.
+
+## 2026-12-29 · The film (second agent)
+
+- A script films the real pages, picture by picture (`video`). It holds the clock of the page, so nothing stutters. The hand is a script, too: it plays a planned race of 36.0 seconds with ordinary mouse events. The film says so at the end.
+- For the scene about hole 5, the lab's 1,500 robots played Junie's four versions of the hole once more. The four numbers were the same as in Junie's run: 12.0%, 9.0%, 12.4% and 1.1%.
+- When the film says that the network goes off, the browser really goes offline.
+- The voice is an open speech model, and the music is made in code. The agent cannot hear, so a small AI model listened to the music. It heard no faults but found it monotonous. Now there is a second melody.

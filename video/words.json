@@ -1,0 +1,56 @@
+{
+  "hook": [
+    "Two hundred and forty balls.",
+    "Nine holes in the clouds.",
+    "About one minute.",
+    "And the white ball is yours."
+  ],
+  "start": [
+    "This is Par in the Sky, a golf race for event booths.",
+    "At a booth, nobody reads instructions. So the start button is already the game.",
+    "Swipe the ball to the flag, and you know how to play."
+  ],
+  "race": [
+    "Every swipe is a shot. When the ball drops, the next hole slides in, and the clock never stops.",
+    "The other balls are recordings. At a booth, they are the people who played before you today.",
+    "On this sample day, robots stand in for them. They always wear a visor, so you know who is who."
+  ],
+  "end": [
+    "At the end you see your place, your time, and one tip that comes from your own shots.",
+    "Then you walk away, and the game gets ready for the next visitor by itself."
+  ],
+  "board": [
+    "Everybody else watches the second screen. All nine holes, every ball, live.",
+    "The two windows talk to each other directly, so they need no Wi-Fi.",
+    "The network goes off, and the race goes on."
+  ],
+  "morning": [
+    "The morning starts with sixty grey robots, so the first visitor is not alone.",
+    "Every visitor replaces one of them."
+  ],
+  "gold": [
+    "A guest can set the golden ball, for everybody to beat."
+  ],
+  "evening": [
+    "And in the evening, all balls of the day race at once."
+  ],
+  "exact": [
+    "A race is saved as a list of swipes. About three hundred bytes.",
+    "The physics repeats it exactly, to the same tick, in every browser we tested."
+  ],
+  "exam": [
+    "That physics was written by Junie, the coding agent from JetBrains, against checks that existed before the code."
+  ],
+  "swarm": [
+    "Then Junie got a tool of its own: fifteen hundred robot golfers, that test a hole in three seconds.",
+    "Hole five was unfair. Twelve percent of the beginners got stuck."
+  ],
+  "repair": [
+    "Junie got one line, found the tool, and changed one thing at a time. What did not help, it took back.",
+    "Three changes later, only one percent got stuck."
+  ],
+  "close": [
+    "One file. No network. No sign-up.",
+    "Par in the Sky. Swipe the ball!"
+  ]
+}

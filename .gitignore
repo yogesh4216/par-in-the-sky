@@ -1,6 +1,7 @@
 node_modules/
 dist/
 /lab/
+/video/out/
 test-results/
 playwright-report/
 *.day.json

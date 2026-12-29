@@ -1,0 +1,123 @@
+@import '@fontsource/lilita-one/latin-400.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  margin: 0;
+  overflow: hidden;
+  background: #06243d;
+  color: #fff;
+  font: 400 32px/1.35 Barlow, sans-serif;
+}
+
+#sky,
+#hand,
+#set,
+#front {
+  position: absolute;
+  inset: 0;
+}
+
+#hand,
+#front {
+  pointer-events: none;
+}
+
+.window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #1a78cc;
+  outline: 12px solid #04121d;
+  box-shadow: 0 34px 70px 6px rgb(0 0 0 / 0.5);
+  transform-origin: 0 0;
+}
+
+.window.bare {
+  border-radius: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.window iframe {
+  display: block;
+  border: 0;
+}
+
+#caption {
+  position: absolute;
+  right: 0;
+  bottom: 34px;
+  left: 0;
+  width: fit-content;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 10px 30px 13px;
+  border-radius: 16px;
+  color: #fff;
+  font: 600 40px/1.25 Barlow, sans-serif;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#caption:empty {
+  display: none;
+}
+
+#caption.over {
+  background: rgb(4 24 41 / 0.84);
+}
+
+.big {
+  position: absolute;
+  color: #fff;
+  font: 400 104px/1.02 'Lilita One', sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  -webkit-text-stroke: 20px #0a3a68;
+  paint-order: stroke fill;
+}
+
+.label {
+  position: absolute;
+  padding: 7px 22px 9px;
+  border-radius: 30px;
+  background: #ffce2e;
+  color: #12281f;
+  font: 700 33px/1.2 'Barlow Condensed', sans-serif;
+  white-space: nowrap;
+}
+
+.label.dark {
+  background: #0b4735;
+  color: #fff;
+}
+
+.label.quiet {
+  background: rgb(4 24 41 / 0.84);
+  color: #fff;
+}
+
+.card {
+  position: absolute;
+  border-radius: 24px;
+  background: #fdfcf6;
+  color: #12281f;
+  box-shadow: 0 12px 0 rgb(0 0 0 / 0.28);
+}
+
+.code {
+  font: 400 25px/1.5 'DejaVu Sans Mono', monospace;
+  white-space: pre;
+}

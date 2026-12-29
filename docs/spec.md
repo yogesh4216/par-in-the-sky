@@ -77,6 +77,8 @@ A ball has: hole, x, y, vx, vy, height z, vz, mode (rolling, air, falling, holed
 ]
 ```
 
+**New, hole 5:** the block above keeps the first shape, because the reference shots belong to it. That shape failed rule C (section 9), and Junie repaired it with the robot lab. Now `land` is `[[130,310,400,310,120],[400,310,640,310,250],[820,310,850,310,120]]`: the start meets the middle, and the middle is wider. The file in `src/holes` counts.
+
 **Reference shots.** `reference-shots.json` holds 63 single flicks and 3 full races from the prototype. A shot starts at rest at x, y with hole start = `startTick`. It is flicked, then ticks run from `startTick` until the ball is in the cup, falls, or lies still. `ticks` counts them. In a race, each flick is [tick pressed, tick released, angle, power]. Within one tick: first the release, then the press, then the physics. Keep a copy of the nine original holes in the test folder and run the reference shots and races against that copy. Then the real holes can change later without touching these numbers.
 
 ## 5. Reading the flick
@@ -93,7 +95,7 @@ A ball has: hole, x, y, vx, vy, height z, vz, mode (rolling, air, falling, holed
 ## 6. Recording and the crowd
 
 - A race is stored as its list of flicks [tick pressed, tick released, angle, power], the name, the end tick, the start time and the course version. Power −1 means the ball was put down again.
-- Playing a race back means running the same physics on the same flicks. It must end on the same tick every time. Packed, a race takes about 200 bytes, so a full day fits in the browser's storage.
+- Playing a race back means running the same physics on the same flicks. It must end on the same tick every time. Packed, a race takes about 300 bytes (**New:** we had guessed 200), so a full day fits in the browser's storage.
 - The **course version** is a hash of the nine hole files. Races from another version stay in the file but do not race, because their flicks no longer fit.
 - Live rank: count the balls that are further along (hole first, then distance to the cup).
 - An empty day starts with 60 robot balls in grey. Each visitor replaces one. The rank says how many are robots: "12th of 60, 41 of them robots".
@@ -138,13 +140,15 @@ The seed decides everything, so a lab run can be repeated.
 
 **Rules for the course.** `npm run lab` prints one line per hole and says pass or fail for each rule.
 
-| Rule | Limit | Prototype |
-|---|---|---|
-| A. Typical robots, middle time | 45 to 75 s | 47 s |
-| B. Typical robots, 95% of races | under 90 s | 63 s |
-| C. Beginners moved on by the 20 s limit, on any one hole | at most 5% | **fails: hole 5 has 9.6%**, hole 7 has 4.8% |
-| D. Share of a typical race spent on one hole | 5 to 25% | 8 to 14% |
-| E. A hand with about a third less error (direction 0.040 rad, power 7%) wins against a typical one | at least 70% of races | 75% |
+| Rule | Limit | Prototype | **New:** this version |
+|---|---|---|---|
+| A. Typical robots, middle time | 45 to 75 s | 47 s | 47.9 s |
+| B. Typical robots, 95% of races | under 90 s | 63 s | 60.2 s |
+| C. Beginners moved on by the 20 s limit, on any one hole | at most 5% | **fails: hole 5 has 9.6%**, hole 7 has 4.8% | hole 5 has 1.1%, hole 7 has 4.8% |
+| D. Share of a typical race spent on one hole | 5 to 25% | 8 to 14% | 8 to 15% |
+| E. A hand with about a third less error (direction 0.040 rad, power 7%) wins against a typical one | at least 70% of races | 75% | 72.6% |
+
+In the new code, the old hole 5 failed even more clearly, with 12.0%.
 
 ## 10. Look and sound
 
@@ -152,4 +156,5 @@ The seed decides everything, so a lab run can be repeated.
 - The player's ball is larger, white, with a dark and yellow ring, so it stands out without colour vision.
 - Sounds are made in code: click, wall, bumper, jump, fall, cup. No music files.
 - With "reduce motion" on: no sliding, no confetti.
+- **New, slow computers:** when fewer than 38 pictures a second arrive, the picture gets less sharp step by step, as long as that helps. The clock and the physics never slow down.
 - Nothing that resembles a Riot game. No names or logos of Riot, Cloud9, JetBrains or players inside the game.
