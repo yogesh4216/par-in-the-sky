@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FROM_DISK, listenForErrors, open } from './helpers.ts';
+import { FROM_DISK, listenForErrors, open, phase } from './helpers.ts';
 import { Hand } from './player.ts';
 
 /** Starts a race and returns where the ball lies on the screen. */
@@ -87,6 +87,34 @@ test('one shot each: a flick that leaves the window, a click and then a move, tw
   await hand.flick(x, y, -1, 0, 2.5, 60, 20);
   await page.waitForTimeout(100);
   expect(await shots(page)).toBe(3);
+  expect(errors).toEqual([]);
+});
+
+test('the start needs a swipe to the flag: a press, a slow drag and a swipe the other way start nothing', { tag: '@everywhere' }, async ({ page }) => {
+  const errors = listenForErrors(page);
+  await open(page, FROM_DISK);
+  const box = (await page.locator('.lane').boundingBox())!;
+  const [x, y] = [box.x + 50, box.y + 46];
+  const swipe = async (way: 1 | -1, steps: number, pause: number) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= steps; i++) {
+      await page.mouse.move(x + (way * i * 60) / steps, y);
+      await page.waitForTimeout(pause);
+    }
+    await page.mouse.up();
+    await page.waitForTimeout(600);
+  };
+
+  await page.mouse.click(x, y);
+  await page.waitForTimeout(2000);
+  expect(await phase(page)).toBe('title');
+  await swipe(1, 30, 40);
+  expect(await phase(page)).toBe('title');
+  await swipe(-1, 4, 10);
+  expect(await phase(page)).toBe('title');
+  await swipe(1, 4, 10);
+  expect(await phase(page)).toBe('count');
   expect(errors).toEqual([]);
 });
 

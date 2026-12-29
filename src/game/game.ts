@@ -340,7 +340,7 @@ export class Game {
       if (again.isConnected) again.focus({ preventScroll: true });
     }, CARD_PAUSE);
     if (finished && place === 1) this.#effects.confetti(this.stage.width / 2, this.stage.height / 3, 90);
-    this.#sound.cheer(place === 1);
+    this.#sound.cheer(finished && place === 1);
     this.refresh();
   }
 

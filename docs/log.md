@@ -102,3 +102,13 @@
 - For the scene about hole 5, the lab's 1,500 robots played Junie's four versions of the hole once more. The four numbers were the same as in Junie's run: 12.0%, 9.0%, 12.4% and 1.1%.
 - When the film says that the network goes off, the browser really goes offline.
 - The voice is an open speech model, and the music is made in code. The agent cannot hear, so a small AI model listened to the music. It heard no faults but found it monotonous. Now there is a second melody.
+
+## 2026-12-29 · Online, and a last look (second agent)
+
+- The game is on the [live page](https://yogesh4216.github.io/par-in-the-sky/). Tested there like a judge would: a race with the network off, the second screen, the booth file, `?booth` and `?selftest`. No errors.
+- Read the code once more, with the question "what would a stranger do wrong?". Four small things came out of it:
+  - Whoever only pressed the ball at the start saw nothing. Now a ring shows that the hand holds it, as in the race, and without a swipe the ball hops and comes back.
+  - Whoever ran out of time heard the sound of a winner.
+  - A name typed for the golden ball could get lost when the staff panel was painted again.
+  - A blocked second window was not explained.
+- With "reduce motion" switched on in the system, nothing slides, hops or flies. Looked at and right, like the screens of a phone, a phone on its side and a small laptop.

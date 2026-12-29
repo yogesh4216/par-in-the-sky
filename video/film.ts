@@ -31,7 +31,7 @@ async function shoot(name: string): Promise<void> {
   const { seconds, lines, marks } = await page.evaluate((name) => (window as any).studio.open(name), name);
   const frames = Math.round(seconds * 60);
   const session = await context.newCDPSession(page);
-  const kind = name === 'stills' ? { format: 'png' as const } : { format: 'jpeg' as const, quality: 97, optimizeForSpeed: true };
+  const kind = ['stills', 'cover'].includes(name) ? { format: 'png' as const } : { format: 'jpeg' as const, quality: 97, optimizeForSpeed: true };
   const picture = async () => Buffer.from((await session.send('Page.captureScreenshot', kind)).data, 'base64');
   const began = Date.now();
 

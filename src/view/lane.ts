@@ -5,6 +5,7 @@ const TURN = Math.PI * 2;
 const HEIGHT = 92;
 const BALL_X = 50;
 const MIDDLE = HEIGHT / 2;
+const RING = 34;
 
 export interface Lane {
   readonly element: HTMLCanvasElement;
@@ -26,6 +27,10 @@ export function makeLane(calm: boolean, touched: () => void, swiped: () => void,
   let density = 1;
   let rolling = -1;
   let started = false;
+  /** Where the hand holds the ball. */
+  let press: { readonly x: number; readonly y: number } | null = null;
+  /** Seconds since the ball was let go without a swipe. */
+  let hop = Infinity;
 
   const roll = () => {
     if (rolling >= 0) return;
@@ -34,13 +39,18 @@ export function makeLane(calm: boolean, touched: () => void, swiped: () => void,
   };
   const hand = attachHand(element, {
     canPress: (x, y) => rolling < 0 && Math.hypot(x - BALL_X, y - MIDDLE) < 46,
-    ring: () => 34,
+    ring: () => RING,
     touched,
-    pressed: () => {},
+    pressed: (x, y) => { press = { x, y }; },
     flicked: (motion) => {
+      press = null;
       if (motion.x > 0.5 && motion.speed > 0.12) roll();
+      else hop = 0;
     },
-    dropped: () => {},
+    dropped: () => {
+      press = null;
+      hop = 0;
+    },
   });
   // Whoever clicks on the flag has understood, too.
   element.addEventListener('click', (event) => {
@@ -122,6 +132,9 @@ export function makeLane(calm: boolean, touched: () => void, swiped: () => void,
           return;
         }
       } else {
+        // A press alone is not enough: the ball starts to roll and comes back.
+        hop += dt;
+        if (!calm && hop < 0.45) x += 34 * Math.sin((Math.PI * hop) / 0.45);
         const beat = calm ? 0.5 : (time / 1.2) % 1;
         const reach = 130 * beat * beat * (3 - 2 * beat);
         pen.globalAlpha = Math.min(1, 3 * (1 - beat)) * 0.85;
@@ -141,6 +154,15 @@ export function makeLane(calm: boolean, touched: () => void, swiped: () => void,
       disc(x, MIDDLE, 20, INK);
       disc(x, MIDDLE, 18, SUN);
       disc(x, MIDDLE, 15, '#fff');
+      if (!press) return;
+      // The same ring as in the race: the ball leaves when the hand crosses it.
+      pen.strokeStyle = 'rgba(255,255,255,.95)';
+      pen.lineWidth = 3;
+      pen.setLineDash([7, 7]);
+      pen.beginPath();
+      pen.arc(press.x, press.y, RING, 0, TURN);
+      pen.stroke();
+      pen.setLineDash([]);
     },
   };
 }

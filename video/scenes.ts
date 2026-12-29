@@ -205,6 +205,43 @@ export const scenes = {
     };
   },
 
+  /** The cover for the submission page, not part of the film: `--look 0.35`. The middle 1620 × 1080 are the picture. */
+  async cover(): Promise<Scene> {
+    const canvas = make(set, '', '', 'canvas') as HTMLCanvasElement;
+    canvas.width = 1920;
+    canvas.height = 1080;
+    const pen = canvas.getContext('2d')!;
+    const sky = makeSky(1920, 1080, 1, [0.158, 0.365]);
+    const scale = 1.95;
+    const frame = makeFrame(scale, false, 940, 735, 495, 310);
+    const sprites = paintSprites(BALL_RADIUS * scale * 1.35, 1);
+    const hole = COURSE[0]!;
+    const moment = 214;
+    const place = (flicks: ReturnType<typeof unpack>) => {
+      const playback = startPlayback(flicks, COURSE);
+      for (let tick = 0; tick < moment; tick++) stepPlayback(playback, tick, COURSE);
+      return playback.ball;
+    };
+    const robots = ROBOTS.map(({ flicks }, i) => ({ ball: place(unpack(flicks)), sprite: sprites.robots[i % sprites.robots.length]! }));
+    const mine = place(planned);
+    caption.remove();
+    const title = make(front, 'big', 'Par in the Sky');
+    Object.assign(title.style, { left: '0', top: '62px', width: '1920px', fontSize: '232px' });
+    const label = make(front, 'label', 'A one-minute golf race for event booths');
+    Object.assign(label.style, { left: '960px', top: '330px', translate: '-50% 0', fontSize: '64px', padding: '10px 44px 16px', borderRadius: '50px' });
+    return {
+      seconds: 1, lines: [],
+      frame() {
+        sky.draw(pen, 0);
+        drawIsland(pen, hole, frame);
+        drawHoleLive(pen, hole, frame, moment, 25, 0);
+        drawFlag(pen, hole, 1, frame, 0.3);
+        for (const { ball, sprite } of robots) if (ball.hole === 0 && ball.mode !== 'holed') drawBall(pen, ball, sprite, frame);
+        drawBall(pen, mine, sprites.me, frame);
+      },
+    };
+  },
+
   /** Three pieces of one race: a jump, bumpers, a gate. */
   async race(): Promise<Scene> {
     const lines = speak('race', [0.5, 0.4, 0.4]);

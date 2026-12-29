@@ -99,7 +99,13 @@ test('a new day asks first, keeps the old one, and a day file brings the same da
 test('the golden ball: recorded by the staff, raced by everybody, and the card says who won', async ({ page }) => {
   await open(page, FROM_DISK);
   await openStaff(page);
-  await page.getByLabel('Name on the golden ball').fill('Team Captain');
+  const name = page.getByLabel('Name on the golden ball');
+  await name.fill('Team');
+  // The panel is painted again while somebody types, for example because the second screen has just come up.
+  const old = await name.elementHandle();
+  await page.evaluate(() => (window as any).parInTheSky.game.changed());
+  await page.waitForFunction((input) => !input!.isConnected, old);
+  await page.keyboard.type(' Captain');
   await page.getByRole('button', { name: 'Record it' }).click();
   await expect(page.locator('.goal')).toContainText('Team Captain');
   // Robot 3 is fast, robot 1 is slower.

@@ -13,7 +13,9 @@ const CORNER = 90;
 /** Opens the second screen. Both windows run from the same file. */
 export function openBoard(game: Game): void {
   const page = location.href.split(/[?#]/)[0]!;
-  game.link.partner = window.open(`${page}?board`, 'par-in-the-sky-board', 'popup,width=1280,height=720');
+  const board = window.open(`${page}?board`, 'par-in-the-sky-board', 'popup,width=1280,height=720');
+  if (board) game.link.partner = board;
+  else game.say('This browser blocks the second window. Please allow it.', 5);
 }
 
 /** Everything the staff of a booth needs. Visitors never see it: it opens by holding S, or a finger in the top left corner. */
@@ -28,6 +30,7 @@ export class StaffPanel {
     this.#store = store;
     this.#sound = sound;
     document.body.append(this.#dialog);
+    this.#dialog.addEventListener('close', () => this.#dialog.replaceChildren());
     game.changed = () => {
       if (this.#dialog.open) void this.#show();
     };
@@ -80,6 +83,10 @@ export class StaffPanel {
     ));
 
     const name = make('input', { type: 'text', maxlength: 18, placeholder: 'Golden ball', 'aria-label': 'Name on the golden ball' });
+    // The panel is painted again when something changes. What somebody types meanwhile must stay.
+    const typed = this.#dialog.querySelector<HTMLInputElement>('input[type=text]');
+    const typing = typed !== null && typed === document.activeElement;
+    name.value = typed?.value ?? '';
     parts.push(make('h3', {}, 'Golden ball'), make('p', {}, golden ? `${golden.name}: ${seconds(golden.end)} s. Everybody races it today.` : 'Let a guest or somebody from your team set a time that everybody races today.'), line(
       name,
       button(golden ? 'Record a new one' : 'Record it', () => {
@@ -125,6 +132,7 @@ export class StaffPanel {
     }
     parts.push(line(button('Close', () => this.#dialog.close(), 'go')));
     this.#dialog.replaceChildren(...parts);
+    if (typing) name.focus();
   }
 
   /** The first press only asks. The second one does it. */
