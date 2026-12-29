@@ -2,7 +2,7 @@ import { devices, expect, test } from '@playwright/test';
 import { expectSamePlayback, FROM_DISK, listenForErrors, open, phase, savedDay } from './helpers.ts';
 import { Hand } from './player.ts';
 
-test('a whole race with a real mouse, from disk', async ({ page }) => {
+test('a whole race with a real mouse, from disk', { tag: '@everywhere' }, async ({ page }) => {
   const errors = listenForErrors(page);
   await open(page, FROM_DISK);
   const hand = new Hand(page);
@@ -47,7 +47,7 @@ test.describe('on a phone', () => {
   });
 });
 
-test('goes back to the title by itself: 25 seconds without input in a race, 30 on the end card', async ({ page }) => {
+test('goes back to the title by itself: 25 seconds without input in a race, 30 on the end card', { tag: '@everywhere' }, async ({ page }) => {
   await page.clock.install();
   await open(page, FROM_DISK);
   await page.keyboard.press('Enter');

@@ -18,7 +18,7 @@ async function atTee(page: Page): Promise<{ hand: Hand; x: number; y: number }> 
 const shots = (page: Page) => page.evaluate(() => (window as any).parInTheSky.game.race.shots as number);
 const held = (page: Page) => page.evaluate(() => (window as any).parInTheSky.game.race.me.held as boolean);
 
-test('nothing is shot by a press, a slow drag, a press beside the ball, a double click or a resized window', async ({ page }) => {
+test('nothing is shot by a press, a slow drag, a press beside the ball, a double click or a resized window', { tag: '@everywhere' }, async ({ page }) => {
   const errors = listenForErrors(page);
   const { x, y } = await atTee(page);
 
@@ -59,7 +59,7 @@ test('nothing is shot by a press, a slow drag, a press beside the ball, a double
   expect(errors).toEqual([]);
 });
 
-test('one shot each: a flick that leaves the window, a click and then a move, two flicks one after the other', async ({ page }) => {
+test('one shot each: a flick that leaves the window, a click and then a move, two flicks one after the other', { tag: '@everywhere' }, async ({ page }) => {
   const errors = listenForErrors(page);
   const { hand, x, y } = await atTee(page);
 
@@ -90,7 +90,7 @@ test('one shot each: a flick that leaves the window, a click and then a move, tw
   expect(errors).toEqual([]);
 });
 
-test('dragging never selects text, and a right click opens nothing', async ({ page }) => {
+test('dragging never selects text, and a right click opens nothing', { tag: '@everywhere' }, async ({ page }) => {
   const { x, y } = await atTee(page);
   await page.evaluate(() => {
     (window as any).menus = 0;

@@ -5,6 +5,7 @@ import { button, make, write } from '../dom.ts';
 import { COURSE, COURSE_VERSION } from '../holes/index.ts';
 import { flickPower, SLOWEST_FLICK } from '../input/flick.ts';
 import { attachHand } from '../input/hand.ts';
+import { Keys } from '../input/keys.ts';
 import { pack } from '../sim/record.ts';
 import type { SimEvent } from '../sim/types.ts';
 import type { Sound } from '../sound.ts';
@@ -51,6 +52,7 @@ export class Game {
   readonly #effects = new Effects();
   readonly #calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   readonly #hand: { cancel(): void };
+  readonly #keys = new Keys();
   readonly #view = make('section', { class: 'stage' });
   readonly #clock = make('b', {}, '0.0');
   readonly #holeText = make('span', {}, 'Hole 1 of 9');
@@ -96,7 +98,7 @@ export class Game {
     this.book = book;
     this.#store = store;
     this.#sound = sound;
-    const course = make('canvas', { class: 'course', 'aria-label': 'The hole you are playing. Press your ball and swipe it into the hole.' });
+    const course = make('canvas', { class: 'course', 'aria-label': 'The hole you are playing. Press your ball and swipe it into the hole. With a keyboard: arrow keys aim, hold the space bar for power, let go to shoot.' });
     const map = make('canvas', { class: 'map', role: 'img', 'aria-label': 'All nine holes with every ball on them' });
     this.#view.append(course, this.#left, this.#right, this.#say, this.#digit, this.#card);
     this.#side.append(make('h2', {}, 'All balls, live'), map, make('h2', {}, 'Fastest today'), this.#times, this.#sideNote);
@@ -118,6 +120,8 @@ export class Game {
       touched: () => this.touched(),
       pressed: (x, y) => {
         this.#press = { x, y };
+        this.#keys.on = false;
+        this.#keys.reset();
         this.race.press();
       },
       flicked: (motion) => {
@@ -144,7 +148,16 @@ export class Game {
     });
     window.addEventListener('keydown', (event) => {
       this.touched();
-      if (event.key === 'Enter' && this.phase === 'title' && !(event.target instanceof HTMLButtonElement)) this.#lane?.roll();
+      if (event.target instanceof HTMLButtonElement || event.target instanceof HTMLInputElement) return;
+      if (this.phase === 'race') this.#keyDown(event);
+      else if (this.phase === 'title' && (event.key === 'Enter' || event.key === ' ')) {
+        this.#keys.on = true;
+        this.#lane?.roll();
+      }
+    });
+    window.addEventListener('keyup', (event) => {
+      if (event.key.startsWith('Arrow')) this.#keys.turn(0);
+      if (event.key === ' ') this.#keyShot();
     });
     new ResizeObserver(() => this.#layout()).observe(this.#view);
     this.#calm.addEventListener('change', () => this.#beCalm());
@@ -158,6 +171,30 @@ export class Game {
 
   #reach(): number {
     return Math.max(34, 46 * this.stage.frame.scale);
+  }
+
+  #keyDown(event: KeyboardEvent): void {
+    const way = ({ ArrowLeft: -1, ArrowRight: 1 } as const)[event.key as 'ArrowLeft'];
+    if (way) this.#keys.turn(way);
+    else if (event.key !== ' ') return;
+    // The page must not scroll.
+    event.preventDefault();
+    if (way || event.repeat || this.race.me?.mode !== 'rolling' || this.stage.sliding) return;
+    this.#keys.charge();
+    this.race.press();
+  }
+
+  /** The space bar is up: shoot with the power it has reached. */
+  #keyShot(): void {
+    const { power } = this.#keys;
+    const { me } = this.race;
+    if (power === null) return;
+    if (this.phase === 'race' && me) {
+      this.race.flick(this.#keys.angle(me, COURSE[me.hole]!), power);
+      this.stage.clearTrail();
+      this.#sound.flick(power);
+    }
+    this.#keys.reset();
   }
 
   #beCalm(): void {
@@ -188,6 +225,7 @@ export class Game {
   toTitle(): void {
     this.#leave();
     this.phase = 'title';
+    this.#keys.on = false;
     this.#setRace(new Race(COURSE, this.book.rivals(), false));
     this.#name = '';
     const lane = makeLane(this.#calm.matches, () => this.touched(), () => this.#sound.flick(0.5), () => this.start());
@@ -234,6 +272,7 @@ export class Game {
     this.#lane?.remove();
     this.#lane = null;
     this.#press = null;
+    this.#keys.reset();
     this.#left.hidden = this.#right.hidden = true;
     write(this.#digit, '');
     this.#sayLeft = 0;
@@ -255,6 +294,8 @@ export class Game {
     const { race } = this;
     const me = race.me!;
     this.#sendActs();
+    // The second screen would wait for the end of a race that the two minute limit has stopped.
+    if (!race.finished) this.link.send({ kind: 'idle' });
     this.#leave();
     this.phase = 'end';
     this.#idle = 0;
@@ -285,7 +326,7 @@ export class Game {
     this.#showCard(endCard({
       name: this.#name, end: finished ? me.end : null, hole: Math.min(9, me.hole + 1), place, of: rivals.length + 1,
       robots: rivals.filter((rival) => rival.kind === 'robot').length,
-      peoplePlace: 1 + people.filter((race) => race.end < me.end).length, people: people.length, par: this.book.par.ticks,
+      peoplePlace: 1 + people.filter((race) => race.end < me.end).length, people: people.length, par: this.book.par.ticks, parByRobots: this.book.par.byRobots,
       inOne: facts.holes.filter((hole) => hole.inOne).length, tip: tipFor(facts.shots, COURSE), golden: becameGolden ? null : this.book.golden, becameGolden,
     }, [again, next]));
     again.disabled = next.disabled = true;
@@ -315,12 +356,21 @@ export class Game {
   /** The lists beside the game and the second screen show the day as it is now. */
   refresh(): void {
     const { day, robots } = this.book;
-    fillTimes(this.#times, this.book.list(), 6, this.#lastVisitor?.name ?? null);
+    this.#fillSide();
     write(this.#sideNote, day.sample
       ? `Sample day: ${robots.length} robots race in place of visitors.`
       : robots.length > 0 ? `${count(this.book.visitors, 'player')} so far. ${count(robots.length, 'robot')} fill the course, and every player replaces one.` : `${count(this.book.visitors, 'player')} so far.`);
     this.link.send({ kind: 'day', day, last: this.#lastVisitor });
     this.changed();
+  }
+
+  /** As many of the best times as fit beside the game. */
+  #fillSide(): void {
+    const entries = this.book.list();
+    for (let rows = 10; rows >= 2; rows--) {
+      fillTimes(this.#times, entries, rows, this.#lastVisitor?.name ?? null);
+      if (this.#side.scrollHeight <= this.#side.clientHeight) return;
+    }
   }
 
   /** Another day begins, or a saved one comes back. */
@@ -379,6 +429,7 @@ export class Game {
     this.#sinceDraw += dt;
     this.#effects.update(dt);
     this.stage.update(dt);
+    this.#keys.update(dt);
     if (this.phase === 'count') this.#countDown(dt);
     else this.#runTicks(dt);
     if (this.#sayLeft > 0 && (this.#sayLeft -= dt) <= 0) this.#say.classList.remove('on');
@@ -425,7 +476,7 @@ export class Game {
     if (!me) return;
     if (me.mode === 'holed' && me.timer <= 52 && me.hole < COURSE.length - 1) this.#toHole(me.hole + 1);
     else if (me.mode === 'rolling' && me.hole !== this.stage.hole) this.#toHole(me.hole);
-    if (shots === 0 && tick > 90) this.say('Swipe your ball into the hole!', 0.25);
+    if (shots === 0 && tick > 90) this.say(this.#keys.on ? 'Arrow keys aim. Hold the space bar, let go to shoot.' : 'Swipe your ball into the hole!', 0.25);
     if (this.#frames % 4 === 0) this.#hud();
     this.#idle += dt;
     if (this.#idle <= IDLE_RACE) return;
@@ -439,6 +490,7 @@ export class Game {
   #toHole(hole: number): void {
     if (hole === this.stage.hole) return;
     this.stage.slideTo(hole);
+    this.#keys.reset();
     this.#shotsAtTee = this.race.shots;
   }
 
@@ -526,6 +578,7 @@ export class Game {
     const bottom = this.#card.hidden ? 14 : this.#card.offsetHeight + 34;
     this.stage.resize(width, height, { left: 4, top, width: width - 8, height: Math.max(150, height - top - bottom) });
     this.#map.resize();
+    this.#fillSide();
   }
 
   /** Paint again what was painted before the fonts arrived. */
@@ -538,7 +591,9 @@ export class Game {
     this.#frames++;
     const playing = this.phase === 'race';
     const press = this.#press && { ...this.#press, ring: this.#ring() };
-    this.stage.draw(this.race, playing ? this.#ahead : null, { press, hint: (playing || this.phase === 'count') && this.race.shots === 0 }, this.#effects, time);
+    const { me } = this.race;
+    const aim = playing && this.#keys.on && me?.mode === 'rolling' ? { angle: this.#keys.angle(me, COURSE[me.hole]!), power: this.#keys.power } : null;
+    this.stage.draw(this.race, playing ? this.#ahead : null, { press, aim, hint: (playing || this.phase === 'count') && this.race.shots === 0 }, this.#effects, time);
     if (this.#frames % 2 === 0 && this.#side.clientWidth > 0) this.#map.draw(this.race.runners, this.race.me, this.race.tick);
     this.#lane?.draw(this.#sinceDraw, time);
     this.#sinceDraw = 0;

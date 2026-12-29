@@ -2,6 +2,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { learnCourse, robotRace, type Skill } from '../../src/robots/golfer.ts';
 import { seededRandom } from '../../src/robots/random.ts';
 import { newBall } from '../../src/sim/ball.ts';
+import { pack, playBack, unpack } from '../../src/sim/record.ts';
 import type { Course } from '../../src/sim/types.ts';
 
 export const LIMIT = 2400;
@@ -44,6 +45,8 @@ function run(course: Course, job: Job): Answer {
           for (const event of events) if (event.kind === 'fall') falls[now.hole]! += 1;
         },
       });
+      // Every lab run also checks the recordings: packed, unpacked and played back, a race must end on the same tick.
+      if (playBack(unpack(pack(flicks)), course).end !== ball.end) throw new Error(`Race ${seed} does not play back to the same tick.`);
       const holes = ball.splits.map((split, hole): Played => {
         const start = hole === 0 ? 0 : ball.splits[hole - 1]! + 84;
         return {

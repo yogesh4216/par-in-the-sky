@@ -31,8 +31,8 @@ const CLOUDS = [
   [0.58, 0.97, 0.13, 0.8, 1], [0.12, 1, 0.12, 0.85, 0.9], [0.97, 0.99, 0.11, 0.8, 1.1],
 ] as const;
 
-/** Blue sky with a sun and slowly drifting clouds. The clouds stand still while `seconds` stands still. */
-export function makeSky(width: number, height: number, density: number): Sky {
+/** Blue sky with a sun and slowly drifting clouds. The clouds stand still while `seconds` stands still. `sun` is its place as shares of the screen. */
+export function makeSky(width: number, height: number, density: number, sun: readonly [number, number] = [0.27, 0.15]): Sky {
   const back = document.createElement('canvas');
   back.width = Math.ceil(width * density);
   back.height = Math.ceil(height * density);
@@ -45,7 +45,7 @@ export function makeSky(width: number, height: number, density: number): Sky {
   pen.fillStyle = blue;
   pen.fillRect(0, 0, width, height);
   const short = Math.min(width, height);
-  const [sunX, sunY] = [width * 0.16, height * 0.12];
+  const [sunX, sunY] = [width * sun[0], height * sun[1]];
   const glow = pen.createRadialGradient(sunX, sunY, 0, sunX, sunY, short * 0.7);
   glow.addColorStop(0, 'rgba(255,255,255,.62)');
   glow.addColorStop(0.25, 'rgba(255,255,255,.22)');

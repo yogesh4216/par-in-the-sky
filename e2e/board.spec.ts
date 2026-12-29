@@ -8,11 +8,11 @@ const boardBall = (board: Page) => board.evaluate(() => {
 });
 
 for (const [name, address] of [['two windows of a file on disk', FROM_DISK], ['two windows of the web page', './']] as const) {
-  test(`${name}: the second screen shows a race live, without any network`, async ({ page, context }) => {
+  test(`${name}: the second screen shows a race live, without any network`, { tag: '@everywhere' }, async ({ page, context }) => {
     test.slow();
     const errors = listenForErrors(page);
     await open(page, address);
-    const [board] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open the second screen' }).click()]);
+    const [board] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Second screen' }).click()]);
     const boardErrors = listenForErrors(board);
     await board.setViewportSize({ width: 1920, height: 1080 });
     await context.setOffline(true);

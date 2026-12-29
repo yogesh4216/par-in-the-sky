@@ -41,6 +41,7 @@ export interface EndFacts {
   readonly peoplePlace: number;
   readonly people: number;
   readonly par: number;
+  readonly parByRobots: boolean;
   readonly inOne: number;
   readonly tip: string;
   readonly golden: { readonly name: string; readonly end: number } | null;
@@ -63,6 +64,7 @@ export function endCard(facts: EndFacts, buttons: readonly HTMLButtonElement[]):
     const robots = facts.robots === facts.of - 1 ? 'The others are all robots.' : `${count(facts.robots, 'of them is a robot', 'of them are robots')}.`;
     notes.push(make('p', { class: 'small' }, facts.people > 1 ? `${robots} Among today's ${facts.people} players you are ${nth(facts.peoplePlace)}.` : robots));
   }
+  const parOf = facts.parByRobots ? 'the middle time of the robots' : "today's middle time";
   const ahead = facts.par - facts.end;
   const golden = facts.golden && facts.golden.end - facts.end;
   return [
@@ -70,8 +72,9 @@ export function endCard(facts: EndFacts, buttons: readonly HTMLButtonElement[]):
     ...notes,
     make('div', { class: 'numbers' },
       number(`${seconds(facts.end)} s`, 'your time'),
-      number(`${seconds(Math.abs(ahead))} s`, `${ahead >= 0 ? 'faster' : 'slower'} than par, today's middle time`),
+      number(`${seconds(Math.abs(ahead))} s`, `${ahead >= 0 ? 'faster' : 'slower'} than par`),
       inOne),
+    make('p', { class: 'small' }, `Par is ${seconds(facts.par)} s, ${parOf}.`),
     ...(golden === null ? [] : [make('p', { class: 'golden' }, make('span', { class: 'balls' }, ballPicture({ kind: 'gold', colour: 0 })),
       golden > 0 ? `You beat ${facts.golden!.name} by ${seconds(golden)} s!` : `${facts.golden!.name} was ${seconds(-golden)} s faster.`)]),
     make('p', { class: 'tip' }, facts.tip),

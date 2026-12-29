@@ -18,6 +18,8 @@ const SMALL = '"Barlow Condensed", "Arial Narrow", sans-serif';
 export interface HandView {
   /** Where the ball is held, with the ring that sets it free. */
   readonly press: { readonly x: number; readonly y: number; readonly ring: number } | null;
+  /** Direction and power of somebody who plays with the keys. */
+  readonly aim: { readonly angle: number; readonly power: number | null } | null;
   /** Show the "You" tag and the moving hint: until the first shot. */
   readonly hint: boolean;
 }
@@ -154,7 +156,7 @@ export class Stage {
     }
     if (mine && mine.mode !== 'holed') {
       this.#drawTrail();
-      if (ahead) this.#tag(ahead.name, ...this.place(ahead.playback.ball));
+      if (hand.aim) this.#aim(mine, hand.aim.angle, hand.aim.power);
       drawBall(pen, mine, this.#sprites.me, this.frame);
       if (hand.press) {
         pen.strokeStyle = 'rgba(255,255,255,.95)';
@@ -166,11 +168,12 @@ export class Stage {
         pen.setLineDash([]);
       }
       if (hand.hint) {
-        if (!hand.press) this.#hint(mine, time);
+        if (!hand.press && !hand.aim) this.#hint(mine, time);
         this.#you(mine);
       }
     }
     drawFlag(pen, hole, number + 1, this.frame, seconds);
+    if (mine && mine.mode !== 'holed' && ahead) this.#tag(ahead.name, this.place(ahead.playback.ball), this.place(mine));
     pen.restore();
   }
 
@@ -190,14 +193,39 @@ export class Stage {
     }
   }
 
-  /** The name of the ball right in front of the player. */
-  #tag(name: string, x: number, y: number): void {
+  /** Where the shot will go, and how hard. */
+  #aim(ball: Ball, angle: number, power: number | null): void {
+    const pen = this.#pen;
+    const s = this.frame.scale;
+    const line = (from: number, to: number, width: number, colour: string, dots: readonly number[]) => {
+      const at = (far: number) => this.place({ x: ball.x + Math.cos(angle) * far, y: ball.y + Math.sin(angle) * far });
+      pen.strokeStyle = colour;
+      pen.lineWidth = width * s;
+      pen.setLineDash(dots.map((n) => n * s));
+      pen.beginPath();
+      pen.moveTo(...at(from));
+      pen.lineTo(...at(to));
+      pen.stroke();
+      pen.setLineDash([]);
+    };
+    pen.lineCap = 'round';
+    line(34, 230, 7, 'rgba(255,255,255,.9)', [0.1, 16]);
+    if (power !== null) {
+      line(34, 34 + 196 * power, 19, INK, []);
+      line(34, 34 + 196 * power, 12, SUN, []);
+    }
+  }
+
+  /** The name of the ball right in front of the player. It stays away while it would cover the player's own ball. */
+  #tag(name: string, [x, y]: readonly [number, number], [myX, myY]: readonly [number, number]): void {
     const pen = this.#pen;
     const size = Math.max(15, 17 * this.frame.scale);
     pen.font = `600 ${size}px ${SMALL}`;
     pen.textAlign = 'center';
     const width = pen.measureText(name).width + 14;
     const top = y - 22 * this.frame.scale - size * 1.35;
+    const mine = BALL_RADIUS * this.frame.scale * 1.4;
+    if (Math.abs(myX - x) < width / 2 + mine && Math.abs(myY - top - size * 0.67) < size * 0.67 + mine) return;
     pen.fillStyle = 'rgba(8,40,70,.75)';
     pen.beginPath();
     pen.roundRect(x - width / 2, top, width, size * 1.35, 6);

@@ -173,7 +173,8 @@ export class Board {
     const density = Math.min(2, window.devicePixelRatio || 1);
     this.#sky.width = Math.round(width * density);
     this.#sky.height = Math.round(height * density);
-    this.#backdrop = makeSky(width, height, density);
+    // Between holes 2 and 3, away from every word.
+    this.#backdrop = makeSky(width, height, density, [0.455, 0.2]);
     const size = Math.min(height / 1080, width / 1920);
     this.#map.look = { dot: 5.5 * size, me: 17 * size, number: 40 * size };
     this.#map.resize();

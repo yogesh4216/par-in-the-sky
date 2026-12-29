@@ -13,7 +13,7 @@ async function openStaff(page: Page): Promise<void> {
   await expect(page.locator('.staff')).toBeVisible();
 }
 
-test('every finished race is stored, and a reload in the middle of a race loses only that race', async ({ page }) => {
+test('every finished race is stored, and a reload in the middle of a race loses only that race', { tag: '@everywhere' }, async ({ page }) => {
   const errors = listenForErrors(page);
   await open(page, FROM_DISK);
   expect(await fastRaces(page, 0, 3)).toBe(3);
@@ -54,7 +54,7 @@ test('a killed browser loses nothing that was finished', async () => {
   }
 });
 
-test('a new day asks first, keeps the old one, and a day file brings the same day back', async ({ page }) => {
+test('a new day asks first, keeps the old one, and a day file brings the same day back', { tag: '@everywhere' }, async ({ page }) => {
   const errors = listenForErrors(page);
   await open(page, FROM_DISK);
   await fastRaces(page, 20, 2);
@@ -134,7 +134,7 @@ test('the day film plays all balls and ends with the list', async ({ page }) => 
   await expect(page.locator('.card .times tr')).toHaveCount(2);
 });
 
-test('sound off stays off after a reload', async ({ page }) => {
+test('sound off stays off after a reload', { tag: '@everywhere' }, async ({ page }) => {
   await open(page, FROM_DISK);
   await page.getByRole('button', { name: 'Sound: on' }).click();
   await page.reload();

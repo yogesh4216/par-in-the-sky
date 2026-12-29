@@ -58,7 +58,16 @@ async function startGame(): Promise<void> {
   });
   const nameSound = () => { soundButton.textContent = `Sound: ${sound.on ? 'on' : 'off'}`; };
   nameSound();
-  game.addToSide(make('div', { class: 'buttons' }, button('Open the second screen', () => openBoard(game)), soundButton, button('For the staff', () => staff.open())));
+  game.addToSide(make('div', { class: 'buttons' }, button('Second screen', () => openBoard(game)), soundButton, button('Staff', () => staff.open())));
+
+  // Two open games would not see each other's players.
+  const others = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('par-in-the-sky-games');
+  others?.addEventListener('message', ({ data }) => {
+    if (data === 'hello') others.postMessage('here');
+    game.trouble = 'The game is open in two windows. Close one of them.';
+    game.changed();
+  });
+  others?.postMessage('hello');
 
   afterFonts(() => game.fontsReady());
   game.run();

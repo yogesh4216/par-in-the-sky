@@ -248,18 +248,14 @@ input:focus-visible,
 
 .numbers {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-  margin: 12px 0 10px;
+  gap: 8px 32px;
+  margin: 12px 0 6px;
   color: var(--soft);
   font: 600 19px/1.15 var(--narrow);
 }
 
-.numbers div {
-  max-width: 190px;
-}
-
 .numbers b {
+  white-space: nowrap;
   display: block;
   color: var(--ink);
   font-size: 44px;
@@ -446,11 +442,7 @@ input:focus-visible,
   }
 
   .numbers {
-    gap: 6px 20px;
-  }
-
-  .numbers div {
-    max-width: 150px;
+    gap: 6px 22px;
   }
 
   .numbers b {
@@ -502,7 +494,7 @@ input:focus-visible,
 /* ---- for the staff */
 
 .staff {
-  width: min(640px, calc(100% - 28px));
+  width: min(690px, calc(100% - 28px));
   max-height: calc(100% - 28px);
   padding: 24px 26px;
   overflow: auto;

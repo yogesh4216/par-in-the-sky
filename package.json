@@ -12,7 +12,9 @@
     "test": "vitest run",
     "check": "tsc --noEmit && npm run test && npm run build",
     "lab": "node tools/lab.ts",
-    "robots": "node tools/record-robots.ts"
+    "robots": "node tools/record-robots.ts",
+    "report": "node tools/report.ts",
+    "e2e": "vite build && playwright test"
   },
   "dependencies": {
     "@fontsource/barlow": "5.3.1",

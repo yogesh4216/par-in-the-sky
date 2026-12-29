@@ -115,6 +115,7 @@ export class StaffPanel {
       file,
     ), line(
       this.#askTwice('New day', `Really? ${visitors === 0 ? 'The course starts again' : `The balls of ${count(visitors, 'player')} leave the course`}.`, 'Yes, start a new day', () => game.changeDay(newDay(Date.now(), false))),
+      ...(day.sample ? [] : [this.#askTwice('Sample day', 'Really? Robots stand in for visitors, and the balls of today leave the course.', 'Yes, show the sample day', () => game.changeDay(newDay(Date.now(), true)))]),
       ...(spare ? [this.#askTwice(`Back to the day before (${count(spare.races.length, 'player')})`, 'Really? Today and the day before change places.', 'Yes, go back', () => game.changeDay(spare))] : []),
     ), line(button('Close', () => this.#dialog.close(), 'go')));
     this.#dialog.replaceChildren(...parts);
