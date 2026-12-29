@@ -11,7 +11,7 @@ Made for the Cloud9 × JetBrains hackathon "Sky's the Limit", category 3, Event 
 ## Try it in two minutes
 
 1. **Play.** Swipe the ball to the flag. That starts the race, and it is the whole lesson: every shot works like this.
-2. **Open the second screen.** Press "Second screen" beside the game (you need a wide window), switch your network off and press "Race again". Both windows go on, because they talk to each other directly.
+2. **Open the second screen.** Press "Second screen" beside the game (you need a wide window), switch your network off and race once more. Both windows go on, because they talk to each other directly.
 3. **Race yourself.** In that second race your first ball is on the course, too. It is the only plain one: robots have a dark visor with two bright eyes.
 4. **See how a day begins.** Add [`?booth`](https://yogesh4216.github.io/par-in-the-sky/?booth) to the address. The course starts with 60 grey robots, and every visitor replaces one.
 5. **Check the promise.** Open [`?selftest`](https://yogesh4216.github.io/par-in-the-sky/?selftest). Your browser plays recorded races again and says whether each of them ends in the same 1/120 of a second.

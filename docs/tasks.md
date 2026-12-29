@@ -119,7 +119,8 @@ Build: turn the browser test from task 5 into a robot that plays through the rea
 
 - [x] 200 races in a row without a console error.
 - [x] Memory grows by less than 1 MB per 100 races.
-- [ ] One hour at normal speed on the computer you will film with.
+- [x] One hour at normal speed on GitHub's computers, in the engines of Chrome, Firefox and Safari.
+- [ ] One hour at normal speed on the computer of the booth.
 - [x] Kill the browser during race 201 and open it again: 200 races are still there.
 
 ## Task 13. Write-ups

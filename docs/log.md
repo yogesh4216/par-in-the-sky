@@ -111,4 +111,14 @@
   - Whoever ran out of time heard the sound of a winner.
   - A name typed for the golden ball could get lost when the staff panel was painted again.
   - A blocked second window was not explained.
+- When somebody shares the link, chat apps now show a picture and a sentence.
 - With "reduce motion" switched on in the system, nothing slides, hops or flies. Looked at and right, like the screens of a phone, a phone on its side and a small laptop.
+- The hour at normal speed is over, in three engines at the same time. Robot visitors, with the second screen open:
+
+| Engine | Finished a race | Walked away | Errors |
+|---|---|---|---|
+| Chrome | 39 | 8 | 0 |
+| Firefox | 43 | 8 | 0 |
+| Safari | 40 | 8 | 0 |
+
+- Every one of these races was on the disk and played back to the same tick.
