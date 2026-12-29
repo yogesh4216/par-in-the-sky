@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { fastRaces, FROM_DISK, listenForErrors, open } from './helpers.ts';
+import { fastRaces, FROM_DISK, listenForErrors, open, savedDay } from './helpers.ts';
 
 test('the booth file is under 2 MB and asks the network for nothing', { tag: '@everywhere' }, async ({ page }) => {
   expect(statSync(join(import.meta.dirname, '../dist/index.html')).size).toBeLessThan(2_000_000);
@@ -51,6 +51,8 @@ test('the sample day and the empty day of a booth are saved apart', async ({ pag
   await open(page, './?booth');
   await expect(legend).not.toContainText('visitors');
   expect(await fastRaces(page, 0, 1)).toBe(1);
+  // The race ends and is written to the disk a few milliseconds later.
+  await expect.poll(async () => (await savedDay(page))?.races.length).toBe(1);
   await open(page, './');
   await expect(legend).toContainText('239 robots, in place of visitors');
   await expect(legend).not.toContainText('from today');
