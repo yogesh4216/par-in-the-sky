@@ -115,7 +115,7 @@ export class Game {
     this.#hand = attachHand(course, {
       canPress: (x, y) => {
         const { me } = this.race;
-        if (this.phase !== 'race' || !me || me.mode !== 'rolling' || this.stage.sliding) return false;
+        if (this.phase !== 'race' || !me || me.mode !== 'rolling' || this.race.leaving || this.stage.sliding) return false;
         const [bx, by] = this.stage.place(me);
         return Math.hypot(x - bx, y - by) <= this.#reach();
       },
@@ -184,7 +184,7 @@ export class Game {
     else if (event.key !== ' ') return;
     // The page must not scroll.
     event.preventDefault();
-    if (way || event.repeat || this.race.me?.mode !== 'rolling' || this.stage.sliding) return;
+    if (way || event.repeat || this.race.me?.mode !== 'rolling' || this.race.leaving || this.stage.sliding) return;
     this.#keys.charge();
     this.race.press();
   }

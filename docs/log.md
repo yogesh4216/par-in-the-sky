@@ -176,3 +176,9 @@ Found by asking of every number and every sentence on the screens: where does it
 
 - The commits carry the name of the author now, who is responsible for the entry. For this, the history was written again once: same code, same dates, new commit numbers. The numbers in [Junie's record](junie/4-seven-failing-tests.md) are the old ones.
 - A commit does not say who wrote the code. This log and the [README](../README.md#who-made-what) do.
+
+## 2026-12-30 · A red test in the Safari engine (second agent)
+
+- Three times today a test failed only in the Safari engine on GitHub's Mac, while the same code passed on another branch. We had not noticed the first two, because the main branch was green. It would have been easy to press "again". We read the logs of all runs first, and found two different reasons.
+- **Two swipes counted as two shots** when the computer stalled between two pictures: the ball was gone, but it still seemed to lie there, and the hand could take it a second time. With that, a hole in one could get lost. Now a ball that has been shot cannot be held before it has moved on. A new test lets the browser paint nothing for a while and swipes twice. It failed before the repair. The older test had a gap, too: its ball fell off and came back to the same place, so on a slow computer the second swipe could really find a ball. Now its ball stays away.
+- **The test for the second screen was too slow for its own game.** With two large windows on that Mac, a race took up to two minutes. The slowest robot needs 105 seconds, and after that the page shows the next balls. So twice the test looked for a race that was not there any more. The game was right. The test plays with a better hand now, and it reads the result from the saved race. What it checks is the same.

@@ -81,6 +81,18 @@ describe('a race', () => {
     expect([race.shots, race.flicks.length]).toEqual([1, 2]);
   });
 
+  it('says that the ball is gone as soon as the hand has shot, not only when the shot counts', () => {
+    const race = new Race(COURSE, [], true);
+    race.press();
+    expect(race.leaving).toBe(false);
+    race.flick(0, 0.5);
+    expect(race.leaving).toBe(true);
+    race.advance();
+    expect([race.me!.held, race.leaving, race.shots]).toEqual([true, true, 0]);
+    race.advance();
+    expect([race.me!.held, race.leaving, race.shots]).toEqual([false, false, 1]);
+  });
+
   it('cannot press a ball that flies, and drops the flick that follows', () => {
     const race = new Race(COURSE, [], true);
     race.me!.mode = 'falling';

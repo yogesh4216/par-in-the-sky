@@ -67,7 +67,7 @@ A test plays all 239 recorded races again, counts how often the ball really did 
 
 ## Tests
 
-With every push, GitHub runs types, 134 unit tests, the lab with its five rules, and whole races in three browser engines, with a mouse, a finger or only the keyboard. Some of them do what happens at a booth: the network goes away, somebody walks off in the middle of a race, the browser gets killed, a window is closed and opened again. In a long run, 200 races in a row used no more memory at the end than at the start. And once, robot visitors came for a whole hour at normal speed, in each of the three engines: 122 finished a race, 24 walked away in the middle, and nothing went wrong.
+With every push, GitHub runs types, 135 unit tests, the lab with its five rules, and whole races in three browser engines, with a mouse, a finger or only the keyboard. Some of them do what happens at a booth: the network goes away, somebody walks off in the middle of a race, the browser gets killed, a window is closed and opened again. In a long run, 200 races in a row used no more memory at the end than at the start. And once, robot visitors came for a whole hour at normal speed, in each of the three engines: 122 finished a race, 24 walked away in the middle, and nothing went wrong.
 
 ## What we did not test
 

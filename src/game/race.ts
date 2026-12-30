@@ -78,6 +78,11 @@ export class Race {
     this.#waiting.push(act);
   }
 
+  /** The hand has shot, and only the next tick is missing. The ball still seems to lie there, but nobody can hold it any more. */
+  get leaving(): boolean {
+    return this.#waiting.some(([, kind]) => kind === 'flick');
+  }
+
   get finished(): boolean {
     return this.me?.mode === 'done';
   }

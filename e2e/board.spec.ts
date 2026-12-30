@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PRO } from '../src/robots/golfer.ts';
 import { fastRaces, FROM_DISK, listenForErrors, open } from './helpers.ts';
 import { Hand } from './player.ts';
 
@@ -22,7 +23,8 @@ for (const [name, address] of [['two windows of a file on disk', FROM_DISK], ['t
 
     const hand = new Hand(page);
     await hand.start();
-    await hand.play(address === FROM_DISK ? 5 : 6, undefined, (seen) => seen.ball.hole >= 2);
+    // A good hand: with two large windows GitHub's Mac is slow, and the game stops a race after two minutes.
+    await hand.play(address === FROM_DISK ? 5 : 6, PRO, (seen) => seen.ball.hole >= 2);
     const [game, seen] = await Promise.all([page.evaluate(() => (window as any).parInTheSky.game.race.tick as number), boardBall(board)]);
     expect(seen!.hole).toBeGreaterThanOrEqual(1);
     expect(game - seen!.tick).toBeLessThan(180);
@@ -37,8 +39,9 @@ for (const [name, address] of [['two windows of a file on disk', FROM_DISK], ['t
     await context.setOffline(true);
     await expect.poll(async () => (await boardBall(board))?.hole ?? -1).toBeGreaterThanOrEqual(2);
 
-    await hand.play(7);
-    const end = await page.evaluate(() => (window as any).parInTheSky.game.race.me.end as number);
+    await hand.play(7, PRO);
+    // From the day, not from the page: when all balls have finished, the page already shows the next ones.
+    const end = await page.evaluate(() => (window as any).parInTheSky.game.book.day.races.at(-1).end as number);
     expect(end).toBeGreaterThan(0);
     await expect.poll(async () => (await boardBall(board))?.end).toBe(end);
     await expect(board.locator('.last')).toContainText(nowName!);

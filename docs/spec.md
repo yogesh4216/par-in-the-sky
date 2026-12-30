@@ -83,7 +83,7 @@ A ball has: hole, x, y, vx, vy, height z, vz, mode (rolling, air, falling, holed
 
 ## 5. Reading the flick
 
-- Press within 46 units of the ball (at least 34 px on screen) to hold it.
+- Press within 46 units of the ball (at least 34 px on screen) to hold it. **New:** a ball that has just been shot cannot be held before it has moved on, even if a stalled screen still shows it in its old place.
 - The ball leaves when the pointer crosses a ring around the press point. The ring is 62 units, never under 30 or over 60 px. Releasing earlier also shoots, if the pointer moved 12 px or more.
 - Direction: from the press point to the crossing point. Speed: the slope at the crossing, from a curve fitted to the last 40 ms of samples. Use the browser's combined events (`getCoalescedEvents`), so fast mice give all their samples.
 - Power = min(1, (speed ÷ 5.5)^0.7), with speed in stage heights per second. A stage height is the shorter side of the play area. Under 0.22 the ball is put down, not shot.
