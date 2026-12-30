@@ -83,6 +83,10 @@ In WebStorm, the run configurations Play, Tests, Check and Booth file do the sam
 5. **Golden ball:** let a guest or somebody from your team set a time. Everybody races it, and the end card says who beat it.
 6. **In the evening:** play the day film, with all balls of the day at once. Then save the day file.
 
+<img src="docs/pictures/second-screen-upright.jpg" width="300" alt="The second screen on an upright monitor: the nine holes in two columns with every ball on them, then the player's name, place and time, then the ten best times">
+
+*The second screen on an upright monitor.*
+
 If the computer crashes, open the file again: the day is still there. Keep the game open in one window only. `npm run report -- the-file.day.json` tells you which holes were too hard for your visitors.
 
 ## Where to find things
