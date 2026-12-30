@@ -10,7 +10,7 @@
 
 - [The prompt that worked](#the-prompt-that-worked): one line, and Junie repaired a golf hole with a tool that we had made for it.
 - [The change it took back](#the-change-it-took-back): it looked like a good idea, and the robots said no.
-- [The report that we did not accept](#the-report-that-we-did-not-accept): "high robustness", while a sentence on the end card was wrong in 179 of 239 races.
+- [The report that we did not accept](#the-report-that-we-did-not-accept): "high robustness", while the end card counted wrong in 179 of 239 races.
 - [The second chance](#the-second-chance): the same prompt with a bigger model. Our test said that Junie was wrong. Junie was right.
 
 ## Junie's jobs in this project
@@ -128,6 +128,8 @@ So we waited until the bigger ones answered again. Then Junie got the same promp
 | Failing tests at the end | 7 of 7 | none |
 | End cards that are right, of 239 recorded races | 44 | 239 |
 | Junie's record | [4](docs/junie/4-seven-failing-tests.md) | [5](docs/junie/5-seven-failing-tests-again.md) |
+
+*Why 44 and not 60? In 179 races the number of misses was wrong. In 16 more the number was right, but not the rest of the sentence.*
 
 The number 239 was a surprise. While Junie worked, the second agent wrote a [test](tests/truth.test.ts) that works out the whole sentence on the card in a second way. With the second agent's own repair, all 239 cards passed. With Junie's, two failed.
 
