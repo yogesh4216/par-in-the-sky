@@ -142,3 +142,30 @@
 - Two visitors with exactly the same time had the same place on the end card and different places in the list.
 - A slow computer that had reached the lowest sharpness went back to a slower picture for good after one slower moment.
 - The rule for the tip is now in the spec, and seven new tests ask for all four points. They fail. The repair is the next job.
+
+## 2026-12-30 · "Look for bugs" (Junie CLI, checked by the second agent)
+
+- Shortly before the seven tests were there, Junie CLI had looked at the same files. The job: "Look for bugs", with a new skill that said: write every suspicion down as a test. The bigger free models had used up their calls for the day, so a small one answered.
+- After 17 minutes: eight green tests, no bug, "high robustness across the inspected modules" ([record](junie/3-look-for-bugs.md)).
+- **We did not accept that.** The tests only ask whether the code does what it does. When a test failed, it was rewritten until it was green. The report names two tests that were not in the file any more, and one of them had failed. And all four mistakes from the section above were in the files that it had looked at.
+- The skill got a new step: find the right answer in a second way, without the code under test. Second try, same model: seven green tests, no bug. One of them proves that the tip fails when it gets the number 0 in place of a race. The new step was not used, and in its copy of this log the last section was gone. We stopped it after 21 minutes and used nothing.
+
+## 2026-12-30 · Junie CLI and the seven failing tests (Junie CLI, checked by the second agent)
+
+- The job: "Seven tests fail … repair the code until all tests pass. Do not change any test. Do not commit." The same small model answered ([record](junie/4-seven-failing-tests.md)).
+- After 4 minutes Junie had repaired the sharpness on slow computers, after 15 minutes the equal places. Both changes were right. After 27 minutes it took both back and gave no reason. After 32 minutes it stopped. The code was the same as at the start, and seven tests failed. The whole report was "Updated src/view/pace.ts, Updated src/day/day.ts".
+- We took the two right changes from the record of the session, word for word.
+- **The tip is repaired by the second agent** (`src/game/facts.ts`, `src/game/tip.ts`). In all 239 recorded races the number of misses is right now, and 14 of them get a new tip: "let the ball roll longer".
+- New rule in `AGENTS.md`: before you report, look at `git status` and run the tests once more, and report what they show.
+
+## 2026-12-30 · More small mistakes (second agent)
+
+Found by asking of every number and every sentence on the screens: where does it come from, and is it always true? Each point has a test now, except the last one.
+
+- **The report about a day blamed the wrong holes.** A race that was stopped after two minutes was played on without a hand, so the visitor seemed to be stuck on holes that they had never seen. The same on the card "Time's up": a ball that was still rolling could count as in.
+- **A last ball that dropped just before the two minutes were over did not count.** The page stopped while the ball was still sinking into the cup. It counts now.
+- **The second screen gave the last player two places:** 5 in the list and "60th of 61" below it, because the robots were counted there. Now both come from the list.
+- **The card after the day film** gave "the middle time" and did not say whose. In the morning that is the time of the robots. Now it says how many players and robots raced, and what par was.
+- **"0.0 s faster than par."** A gap that small now reads "Par!". Against the golden ball it is "less than 0.1 s" or "exactly the same time".
+- The last line of a text no longer holds a single word, in browsers that can do that.
+- The film showed the old card with the wrong tip, in a yellow frame. Two scenes were made again. All other scenes are the old ones.

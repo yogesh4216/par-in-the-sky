@@ -53,7 +53,7 @@ The rules ask for at least one JetBrains tool. We used Junie, the coding agent f
 | Idea | proposed by an AI agent, chosen by the author after two others were dropped |
 | Project skeleton, build into one file, first GitHub workflow | Junie in WebStorm |
 | Physics and recordings: [`src/sim`](src/sim) | Junie CLI |
-| Repair of hole 5, with a test tool of its own | Junie CLI |
+| Repair of hole 5, with a test tool of its own, and two small repairs | Junie CLI |
 | All other code, the texts and the film | a second AI agent |
 | Direction, decisions, playtests with friends | the author |
 

@@ -16,9 +16,9 @@ It has to work for someone who has never seen it, with a crowd behind them, on a
 2. **Countdown.** 3, 2, 1 in about two seconds, then "Go!".
 3. **Race.** Nine holes. Always visible: clock, hole number, live rank ("37th of 240"). When a ball drops, the next hole slides in. **New:** until the first shot, the visitor's ball has a tag "You" and a light finger shows the movement.
 4. **End card.** Rank, time, difference to par, holes in one, the player's ball name, one tip. Buttons: "Race again" and "Next player".
-5. **Reset.** Back to the title after 25 seconds without input in a race, or 30 seconds on the end card. A race stops at 120 seconds.
+5. **Reset.** Back to the title after 25 seconds without input in a race, or 30 seconds on the end card. A race stops at 120 seconds. **New on Dec 30:** a ball that has dropped by then still counts. A ball that is still rolling does not count, neither on the card nor in the day report.
 
-**Par** is the middle time of today's visitors. **New:** until five of them have finished, the robots set par, and the card says so. **The tip** says how the flicks missed. A miss is every flick that did not put the ball into the cup: the ball stayed out, or it fell, or the visitor caught it before it could drop. **New on Dec 30:** for every miss, work out what would have put the ball into the cup before the visitor really finished the hole. First look whether the ball only had to roll on. If so, the miss counts for "let the ball roll longer" and for nothing else. If not, replay the flick aimed 2 to 8 degrees left or right, 6 to 24% softer, or 6 to 28% harder. Report the one change that would have saved the most misses, if it is at least two. With equal numbers the first one in this list wins. If no change helps twice, say so and claim nothing else. Do not say the game improves aim.
+**Par** is the middle time of today's visitors. **New:** until five of them have finished, the robots set par, and the card says so. **The tip** says how the flicks missed. A miss is every flick that did not put the ball into the cup: the ball stayed out, or it fell, or the visitor caught it before it could drop. **New on Dec 30:** for every miss, work out what would have put the ball into the cup before the visitor really finished the hole, or before the race was stopped. First look whether the ball only had to roll on. If so, the miss counts for "let the ball roll longer" and for nothing else. If not, replay the flick aimed 2 to 8 degrees left or right, 6 to 24% softer, or 6 to 28% harder. Report the one change that would have saved the most misses, if it is at least two. With equal numbers the first one in this list wins. If no change helps twice, say so and claim nothing else. Do not say the game improves aim.
 
 **Names.** Every race gets a random two-word name such as "Lucky Otter". Nobody types anything, and no personal data is stored. No name repeats within a day.
 
@@ -110,7 +110,7 @@ The same page with `?board`, in a second window on a second monitor. The windows
 
 **New:** only the day and the movements of the player's hand travel between the windows. The second screen runs the same physics itself, a quarter of a second behind the player. It can be closed and opened in the middle of a race.
 
-It shows all nine holes with every ball, today's ten best times, the number of visitors, par, and the last visitor's name and rank. It must be readable from five metres: no text under 28 px on a 1920 × 1080 screen. The current player's ball is large and has a ring.
+It shows all nine holes with every ball, today's ten best times, the number of visitors, par, and the last visitor's name, time and place in that list. It must be readable from five metres: no text under 28 px on a 1920 × 1080 screen. The current player's ball is large and has a ring.
 
 ## 8. Saved day and staff panel
 

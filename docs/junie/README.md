@@ -6,6 +6,10 @@ Junie CLI keeps a record of every session: what it read, which tool it called, e
 |---|---|---|
 | [1. The physics](1-physics.md) | Write `src/sim` against 78 checks that were there first. 9 failures, then 8, then none. | 27 minutes |
 | [2. Hole 5](2-hole-5.md) | "Hole 5 fails rule C. Fix it. Do not commit." Four versions tested, one change taken back. | 28 minutes |
+| [3. Look for bugs](3-look-for-bugs.md) | Eight green tests and "no bug". We did not accept that. | 17 minutes |
+| [4. Seven failing tests](4-seven-failing-tests.md) | Two right repairs, both taken back at the end. We kept them. | 32 minutes |
+
+A small model answered in jobs 3 and 4, because the bigger free ones had used up their calls for the day. A second try at job 3 was stopped after 21 minutes without a result. The [work log](../log.md) says more about it.
 
 Junie's first job, the project skeleton, ran inside WebStorm on December 24, so there is no file here. Junie's own notes about it are the first two entries of the [work log](../log.md).
 
