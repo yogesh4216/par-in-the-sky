@@ -400,6 +400,25 @@ input:focus-visible,
   }
 }
 
+/* A tall screen, like an upright touch screen at a booth: the bar lies across the top, with the map beside the list. */
+@media (min-width: 1000px) and (max-aspect-ratio: 2/3) {
+  .game:not(.two-screens) {
+    grid-template: 400px minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .game:not(.two-screens) .side {
+    display: grid;
+    order: -1;
+    grid-template: auto auto auto minmax(auto, 1fr) / 470px minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 12px 24px;
+  }
+
+  .side .map {
+    grid-row: 2 / 5;
+  }
+}
+
 @media (max-width: 760px) {
   .hud b {
     font-size: 42px;

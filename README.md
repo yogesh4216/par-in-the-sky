@@ -79,7 +79,7 @@ In WebStorm, the run configurations Play, Tests, Check and Booth file do the sam
 1. **Get the file.** On the [web page](https://yogesh4216.github.io/par-in-the-sky/) press "Staff", then "Download the booth file". Copy it to the computer of the booth. From now on you need no network.
 2. **Open it** in Chrome or Edge. The day starts empty, with 60 grey robots.
 3. **Second screen:** press "Second screen", drag the new window to the other monitor and double-click it for full screen. An upright monitor works, too: the page has a layout of its own for it.
-4. **First screen:** hold S for two seconds. There you find full screen and sound.
+4. **First screen:** hold S for two seconds. There you find full screen and sound. An upright touch screen works, too.
 5. **Golden ball:** let a guest or somebody from your team set a time. Everybody races it, and the end card says who beat it.
 6. **In the evening:** play the day film, with all balls of the day at once. Then save the day file.
 

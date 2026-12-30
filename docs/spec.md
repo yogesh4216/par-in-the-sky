@@ -89,6 +89,7 @@ A ball has: hole, x, y, vx, vy, height z, vz, mode (rolling, air, falling, holed
 - Power = min(1, (speed ÷ 5.5)^0.7), with speed in stage heights per second. A stage height is the shorter side of the play area. Under 0.22 the ball is put down, not shot.
 - Trackpads: tap the ball, then move without holding, within 1.6 seconds.
 - Portrait phones show the course standing up, tee at the bottom.
+- On wide windows, a bar beside the game shows the map with all balls and the best times. On an upright touch screen (at least 1000 px wide, and one and a half times as high) the bar lies across the top. With a second screen open there is no bar.
 - **New:** dragging never selects text, scrolls the page or opens a menu.
 - **New, keyboard:** the left and right arrow keys turn the aim, which starts at the cup. Holding the space bar holds the ball and builds up power, from nothing to full in 1.3 seconds and down again. Letting go shoots. The recording is the same kind of flick.
 

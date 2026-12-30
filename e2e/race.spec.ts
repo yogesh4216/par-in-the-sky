@@ -47,6 +47,18 @@ test.describe('on a phone', () => {
   });
 });
 
+test('an upright touch screen: the map and the list lie above the game, and everything fits', { tag: '@everywhere' }, async ({ page }) => {
+  await page.setViewportSize({ width: 1080, height: 1920 });
+  await open(page, './');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const [side, stage] = [(await page.locator('.side').boundingBox())!, (await page.locator('.stage').boundingBox())!];
+  expect([side.x, side.y, side.width]).toEqual([0, 0, 1080]);
+  expect([stage.x, stage.y, stage.width, stage.y + stage.height]).toEqual([0, side.height, 1080, 1920]);
+  expect(await page.locator('.side').evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(0);
+  expect(await page.locator('.side .times tr').count()).toBeGreaterThanOrEqual(5);
+  await expect(page.getByRole('button', { name: 'Staff' })).toBeInViewport({ ratio: 1 });
+});
+
 test('the numbers on the end card keep their distance on every phone', { tag: '@everywhere' }, async ({ page }) => {
   await open(page, './');
   // The slowest robot: a time over 100 seconds needs the most room.
