@@ -43,7 +43,10 @@ export class Pace {
       this.#step--;
       return true;
     }
-    if (this.#step === STEPS.length - 1) return false;
+    if (this.#step === STEPS.length - 1) {
+      this.#settled = true;
+      return false;
+    }
     this.#before = mean;
     this.#step++;
     return true;

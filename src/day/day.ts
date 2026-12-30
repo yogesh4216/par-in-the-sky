@@ -142,7 +142,12 @@ export class DayBook {
   list(): Entry[] {
     const people = this.finished.map(({ name, end }) => ({ name, end, robot: false }));
     const robots = this.#day.sample ? this.#robots.map(({ name, end }) => ({ name, end, robot: true })) : [];
-    return [...people, ...robots].sort((a, b) => a.end - b.end).map((entry, i) => ({ place: i + 1, ...entry }));
+    const sorted = [...people, ...robots].sort((a, b) => a.end - b.end);
+    let place = 1;
+    return sorted.map((entry, i) => {
+      if (i > 0 && entry.end > sorted[i - 1]!.end) place = i + 1;
+      return { place, ...entry };
+    });
   }
 }
 
