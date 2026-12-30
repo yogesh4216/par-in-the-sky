@@ -264,6 +264,11 @@ input:focus-visible,
   font: 600 19px/1.15 var(--narrow);
 }
 
+/* A number never gets narrower than itself. The words below it can wrap. */
+.numbers > div {
+  min-width: min-content;
+}
+
 .numbers b {
   white-space: nowrap;
   display: block;
@@ -452,11 +457,11 @@ input:focus-visible,
   }
 
   .numbers {
-    gap: 6px 22px;
+    gap: 6px clamp(16px, 5.6vw, 22px);
   }
 
   .numbers b {
-    font-size: 36px;
+    font-size: clamp(30px, 9.2vw, 36px);
   }
 }
 

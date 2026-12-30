@@ -1,5 +1,5 @@
 import { devices, expect, test } from '@playwright/test';
-import { expectSamePlayback, FROM_DISK, listenForErrors, open, phase, savedDay } from './helpers.ts';
+import { expectSamePlayback, fastRaces, FROM_DISK, listenForErrors, open, phase, savedDay } from './helpers.ts';
 import { Hand } from './player.ts';
 
 test('a whole race with a real mouse, from disk', { tag: '@everywhere' }, async ({ page }) => {
@@ -45,6 +45,30 @@ test.describe('on a phone', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });
+});
+
+test('the numbers on the end card keep their distance on every phone', { tag: '@everywhere' }, async ({ page }) => {
+  await open(page, './');
+  // The slowest robot: a time over 100 seconds needs the most room.
+  const slowest = await page.evaluate(() => {
+    const { robots } = (window as any).parInTheSky;
+    const lastFlick = (i: number): number => robots(i).at(-1)[1];
+    return [...Array(239).keys()].reduce((a, b) => (lastFlick(b) > lastFlick(a) ? b : a));
+  });
+  expect(await fastRaces(page, slowest, 1)).toBe(1);
+  await expect(page.locator('.numbers')).toContainText(/1\d\d\.\d s/);
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 740 });
+    const gaps = await page.locator('.numbers').evaluate((row) => {
+      const words = [...row.children].map((item) => {
+        const range = document.createRange();
+        range.selectNodeContents(item);
+        return range.getBoundingClientRect();
+      });
+      return words.map((word, i) => Math.round((words[i + 1]?.left ?? row.getBoundingClientRect().right + 15) - word.right));
+    });
+    expect([width, gaps.every((gap) => gap >= 15), gaps]).toEqual([width, true, gaps]);
+  }
 });
 
 test('a ball that is still rolling after two minutes is not in', async ({ page }) => {
