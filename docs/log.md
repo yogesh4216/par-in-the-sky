@@ -134,3 +134,11 @@
 - **Junie's own records** of its two big jobs are now in [`docs/junie`](junie). Reading them showed two things:
   - The physics needed three test runs, not two: 9 failures, then 8, then none. Junie's log entry had said two, and we had copied it into the AI story. Corrected.
   - After the repair of hole 5 one check failed, because the recorded robots did not fit the new hole any more. The comment in the test said what to do, and Junie did it. That is now part of the story.
+
+## 2026-12-30 · The tip on the end card was wrong (second agent)
+
+- For the first time, the tip was compared with the truth: all 239 recorded robot races were played again, and for each of the 5,266 flicks it was written down whether the ball really went in. The tip disagreed on 351 of them. It counted a ball as in when it only would have gone in: the hand had caught it on its way into the cup. In 179 of the 239 races, the card named too few misses. Somebody who catches two balls too early on hole 1 read "Every shot went in. Perfect!".
+- "Each time in a different way" was a claim that nothing had checked. Two identical misses got it, too.
+- Two visitors with exactly the same time had the same place on the end card and different places in the list.
+- A slow computer that had reached the lowest sharpness went back to a slower picture for good after one slower moment.
+- The rule for the tip is now in the spec, and seven new tests ask for all four points. They fail. The repair is the next job.

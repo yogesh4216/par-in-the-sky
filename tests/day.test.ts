@@ -68,6 +68,11 @@ describe('a day', () => {
     expect(today.list().map((entry) => [entry.place, entry.end, entry.robot])).toEqual([[1, 6000, false], [2, 6500, false], [3, 7000, false], [4, 8000, false], [5, 9000, false]]);
   });
 
+  it('gives equal times the same place, as the end card does', () => {
+    const today = book(false, [6500, 7000, 6000, 6500, 7200].map((end) => race(end)));
+    expect(today.list().map((entry) => [entry.place, entry.end])).toEqual([[1, 6000], [2, 6500], [2, 6500], [4, 7000], [5, 7200]]);
+  });
+
   it('shows all robots as stand-ins on a sample day, marked as robots', () => {
     const today = book(true, [race(5005)]);
     expect(today.rivals()).toHaveLength(240);

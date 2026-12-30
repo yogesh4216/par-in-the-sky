@@ -91,7 +91,7 @@ A skill in `.junie/skills/fix-a-hole/SKILL.md`: test the hole, look at the pictu
 - [x] In a new session, "Hole 5 fails rule C, fix it" makes Junie call the tools without being told how.
 - [x] Hole 5 passes rule C, and all other rules still pass.
 - [ ] Person: play the new hole 5. Is it still fun?
-- [ ] Person: record the screen while Junie does this first job. Not done: Junie ran in the cloud. Every test wrote its numbers and its picture to a file, so the video can show the real run.
+- [ ] Person: record the screen while Junie does this first job. Not done: Junie ran in the cloud. Every test wrote its numbers and its picture to a file, so the video can show the real run. Junie CLI's own record of the job is in [`docs/junie`](junie/2-hole-5.md).
 
 If Junie can't reach the server within an hour, let the skill run `npm run lab -- 5` in the terminal and move on.
 

@@ -127,6 +127,9 @@ describe('clumsy hands', () => {
 });
 
 describe('facts and tip', () => {
+  /** A flick on hole 1 that goes in. The hole ends when the time is up, so there is time for everything. */
+  const straight = { hole: 0, holeStart: 0, holeEnd: 2400, tick: 0, x: 130, y: 310, angle: 0, power: 0.5, missed: false };
+
   it('counts what happened from the recording alone', () => {
     for (const robot of robots) {
       const facts = raceFacts(robot.flicks, COURSE);
@@ -138,11 +141,47 @@ describe('facts and tip', () => {
   });
 
   it('names a change that really drops the balls', () => {
-    const straight = { hole: 0, holeStart: 0, tick: 0, x: 130, y: 310, angle: 0, power: 0.5 };
-    const tooFarRight = { ...straight, angle: (12 * Math.PI) / 180 };
+    const tooFarRight = { ...straight, angle: (12 * Math.PI) / 180, missed: true };
     expect(wouldDrop(straight, COURSE, 0, 1)).toBe(true);
     expect(wouldDrop(tooFarRight, COURSE, 0, 1)).toBe(false);
     expect(tipFor([tooFarRight, tooFarRight, straight], COURSE)).toBe('Tip: aim a little more to the left. That would have saved 2 of your 2 misses.');
     expect(tipFor([straight], COURSE)).toBe('Every shot went in. Perfect!');
+  });
+
+  it('counts every flick that did not put the ball into the cup as a miss', () => {
+    for (const robot of robots) {
+      const { shots, holes } = raceFacts(robot.flicks, COURSE);
+      const dropped = holes.filter((hole) => !hole.movedOn).length;
+      expect(shots.filter((shot) => shot.missed)).toHaveLength(shots.length - dropped);
+      expect(tipFor(shots, COURSE)).toContain(` ${shots.length - dropped} `);
+    }
+  });
+
+  it('tells somebody who catches the ball too early to let it roll', () => {
+    // Three flicks on hole 1. Without the hand, the first ball would be in at tick 302 and the second one at 235. The third one is in at 310.
+    const { shots } = raceFacts([[10, 20, 0, 0.45], [65, 85, 0, 0.3], [130, 150, 0, 0.1]], COURSE);
+    expect(shots.map((shot) => [shot.missed, shot.holeEnd])).toEqual([[true, 310], [true, 310], [false, 310]]);
+    expect(tipFor(shots, COURSE)).toBe('Tip: let the ball roll longer. That would have saved 2 of your 2 misses.');
+  });
+
+  it('does not tell somebody to wait who was faster without waiting', () => {
+    // The same two balls, but this time the third one is in at tick 226.
+    const { shots } = raceFacts([[10, 20, 0, 0.45], [65, 85, 0, 0.3], [130, 150, 0, 0.2]], COURSE);
+    expect(shots.map((shot) => [shot.missed, shot.holeEnd])).toEqual([[true, 226], [true, 226], [false, 226]]);
+    expect(tipFor(shots, COURSE)).toBe('Tip: swipe a little harder. That would have saved 2 of your 2 misses.');
+  });
+
+  it('counts a ball that only had to roll on for nothing but that', () => {
+    // Both would also have dropped with another aim. That was not the mistake.
+    const caught = { ...straight, missed: true };
+    const tooFarRight = { ...caught, angle: (12 * Math.PI) / 180 };
+    expect(tipFor([caught, caught, tooFarRight, tooFarRight, tooFarRight], COURSE)).toBe('Tip: aim a little more to the left. That would have saved 3 of your 5 misses.');
+    expect(tipFor([caught, caught, caught, tooFarRight, tooFarRight], COURSE)).toBe('Tip: let the ball roll longer. That would have saved 3 of your 5 misses.');
+  });
+
+  it('claims nothing about misses that no small change would have saved', () => {
+    const wild = { ...straight, angle: Math.PI, power: 1, missed: true };
+    expect(tipFor([wild, wild], COURSE)).toBe('You missed 2 times. No single change would have helped more than once.');
+    expect(tipFor([wild, straight], COURSE)).toBe('You missed only once.');
   });
 });

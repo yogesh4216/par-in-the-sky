@@ -34,6 +34,15 @@ describe('the sharpness of the picture', () => {
     expect(show(new Pace(), 60, (sharpness) => 390 * sharpness ** 2)).toEqual([1, 0.7, 0.5, 0.35]);
   });
 
+  it('keeps the lowest step when a slow computer has a slower moment', () => {
+    const pace = new Pace();
+    const slow = (sharpness: number) => 390 * sharpness ** 2;
+    expect(show(pace, 30, slow).at(-1)).toBe(0.35);
+    // Another program takes half of the computer for three seconds.
+    show(pace, 3, (sharpness) => 2 * slow(sharpness));
+    expect(show(pace, 60, slow)).toEqual([0.35]);
+  });
+
   it('ignores pauses, such as another tab in front', () => {
     const pace = new Pace();
     for (let i = 0; i < 50; i++) expect(pace.picture(5000)).toBe(false);
