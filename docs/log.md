@@ -171,3 +171,8 @@ Found by asking of every number and every sentence on the screens: where does it
 - **On an upright monitor the second screen was hard to read:** small holes, text of 18 pixels, and an almost empty green bar beside them. Events often have such monitors. Now it has a layout of its own. The holes are more than 50% larger, and no text is smaller than 28 pixels. On a lying monitor nothing changed. On an upright touch screen, the bar with the map and the list now lies above the game and no longer takes a third of its width.
 - The last line of a text no longer holds a single word, in browsers that can do that.
 - The film showed the old card with the wrong tip, in a yellow frame. Two scenes were made again. All other scenes are the old ones.
+
+## 2026-12-30 · All commits in the author's name
+
+- The commits carry the name of the author now, who is responsible for the entry. For this, the history was written again once: same code, same dates, new commit numbers. The numbers in [Junie's record](junie/4-seven-failing-tests.md) are the old ones.
+- A commit does not say who wrote the code. This log and the [README](../README.md#who-made-what) do.

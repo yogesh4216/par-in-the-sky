@@ -1,6 +1,6 @@
 # Junie and the seven failing tests
 
-December 30, 2026, 03:16 UTC. 32 minutes. The small model gave all answers. Two of the changes below are in the game now, although Junie took them back at the end: [why](../../AI_SHOWCASE.md#the-report-that-we-did-not-accept). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
+December 30, 2026, 03:16 UTC. 32 minutes. The small model gave all answers. Two of the changes below are in the game now, although Junie took them back at the end: [why](../../AI_SHOWCASE.md#the-report-that-we-did-not-accept). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder. Later that day, all commits were written again in the author's name, so the commit numbers in this record are old ones.
 
 The prompt:
 
