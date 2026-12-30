@@ -4,6 +4,8 @@
 
 **[Play it now](https://yogesh4216.github.io/par-in-the-sky/)** on a computer or a phone. Nothing to install.
 
+**[Watch the film](https://youtu.be/tS90vaqnh9g)**, 2 minutes 21 seconds.
+
 ![Six seconds of a race: the player's white ball jumps from one cloud to the next and drops, and hole 4 slides in. Robots race along, and a map beside the game shows all balls live.](docs/pictures/race.gif)
 
 Made for the Cloud9 × JetBrains hackathon "Sky's the Limit", category 3, Event Mini Game.

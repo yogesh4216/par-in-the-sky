@@ -1,6 +1,6 @@
 # The film
 
-The film (2 minutes 21 seconds, Full HD, 60 pictures a second) is made by a script, from the real game.
+[The film](https://youtu.be/tS90vaqnh9g) (2 minutes 21 seconds, Full HD, 60 pictures a second) is made by a script, from the real game.
 
 - **The windows in the film are the real pages.** `clock.js` holds their clock, and `film.ts` moves it on by 1/60 second for each picture. So nothing stutters, however slow the computer is.
 - **A script moves the hand.** `screen.ts` plays a planned race with ordinary pointer events, and the game reads them like any other hand.

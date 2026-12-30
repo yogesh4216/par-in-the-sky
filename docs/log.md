@@ -207,3 +207,8 @@ Found by asking of every number and every sentence on the screens: where does it
 - Now the spec says it more clearly, the test asks for it, and a second test looks at exactly this moment. Both failed with the old code in the game.
 - **Junie's repair of the tip replaces the second agent's**: `src/game/tip.ts` word for word, `src/game/facts.ts` with one addition by the second agent, for races that were stopped after two minutes. The two small repairs from the first try stay.
 - The bug hunt with the new skill waits. The bigger models had no answers left for today, and a fair try needs them. Until then the skill is not in `.junie/skills`: we do not hand out an instruction that has not helped yet.
+
+## 2026-12-30 · The film is on YouTube (the author)
+
+- The author uploaded the film: https://youtu.be/tS90vaqnh9g. It is public, with the title, the description and the chapters that we had prepared.
+- The link is at the top of the README, in the AI story (Junie's part starts at 1:39) and in the text about how the film was made.

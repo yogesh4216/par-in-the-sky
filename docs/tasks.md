@@ -139,4 +139,4 @@ Build: a film of less than three minutes that shows the real game on its screen,
 - [x] It is shorter than three minutes: 2:21.
 - [x] It shows only the real pages and real numbers. Where robots play the visitors, it says so.
 - [x] Everything in it is our own or free to use: pictures, music, sounds, fonts, voice.
-- [ ] Person: put it on YouTube, and put the link into the README.
+- [x] Person: put it on YouTube, and put the link into the README. It is here: https://youtu.be/tS90vaqnh9g

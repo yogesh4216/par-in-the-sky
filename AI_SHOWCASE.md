@@ -6,6 +6,8 @@
 
 ![1,500 robots play hole 5 at the same time. After 20 seconds, 12% of the beginners are still there, most of them on the narrow start.](docs/pictures/1500-robots.gif)
 
+The same story in half a minute: [our film, from 1:39](https://youtu.be/tS90vaqnh9g?t=99).
+
 **Four moments, if you have only one minute:**
 
 - [The prompt that worked](#the-prompt-that-worked): one line, and Junie repaired a golf hole with a tool that we had made for it.
