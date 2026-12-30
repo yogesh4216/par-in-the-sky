@@ -50,13 +50,14 @@ The rules ask for at least one JetBrains tool. We used Junie, the coding agent f
 
 | Part | Made by |
 |---|---|
+| Idea | proposed by an AI agent, chosen by the author after two others were dropped |
 | Project skeleton, build into one file, first GitHub workflow | Junie in WebStorm |
 | Physics and recordings: [`src/sim`](src/sim) | Junie CLI |
 | Repair of hole 5, with a test tool of its own | Junie CLI |
 | All other code, the texts and the film | a second AI agent |
 | Direction, decisions, playtests with friends | the author |
 
-**The story of Junie and its 1,500 robot golfers is in [`AI_SHOWCASE.md`](AI_SHOWCASE.md).** How we measured things, and what the numbers do not say, is in [`docs/method.md`](docs/method.md).
+**The story of Junie and its 1,500 robot golfers is in [`AI_SHOWCASE.md`](AI_SHOWCASE.md)**, and [`docs/junie`](docs/junie) holds Junie's own records of its sessions. How we measured things, and what the numbers do not say, is in [`docs/method.md`](docs/method.md).
 
 ## Run it
 
@@ -93,10 +94,10 @@ If the computer crashes, open the file again: the day is still there. Keep the g
 | `src/game`, `src/view`, `src/input` | one visit from title to end card, drawing, reading the hand |
 | `src/board`, `src/day` | second screen, saved day |
 | `src/robots`, `tools` | robot golfers, the lab, Junie's test tool, the report about a day |
-| `.junie` | rules, skill and tool settings for Junie |
+| `.junie`, `docs/junie` | rules, skills and tool settings for Junie, and the records of its sessions |
 | `video` | how the film was made: a script films the real game |
 | `tests`, `e2e` | unit tests, and whole races in the engines of Chrome, Firefox and Safari |
 
 ## Licence
 
-[MIT](LICENSE). The fonts Lilita One, Barlow and Barlow Condensed are under the Open Font License. All pictures and sounds are made by the code in this repository.
+[MIT](LICENSE). The fonts Lilita One, Barlow and Barlow Condensed are under the Open Font License, and its text stands at the end of the game file. All pictures and sounds are made by the code in this repository.

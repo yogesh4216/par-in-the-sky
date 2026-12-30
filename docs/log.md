@@ -30,7 +30,7 @@
 - Implemented Taylor series for sine and cosine in `src/sim/maths.ts` to ensure cross-browser reproducibility.
 - Wrote `src/sim/land.ts` for signed distance calculations, `src/sim/ball.ts` for ball state changes, `src/sim/step.ts` for the core physics loop, and `src/sim/record.ts` for delta-encoded race recordings.
 - The first test run failed on sine/cosine precision (Taylor series range was too narrow) and gate oscillation (triangle wave phase was off).
-- Fixed the range reduction in `sin` and corrected the `gateCentre` logic. The second test run matched all 63 reference shots and 3 full robot races.
+- Fixed the range reduction in `sin` and corrected the `gateCentre` logic. The second test run matched all 63 reference shots and 3 full robot races. *(Note from December 30: it was the third run. See there.)*
 - Verified that the simulation uses only allowed `Math` functions and no randomness or external state.
 - `npm run check` passes.
 
@@ -123,3 +123,14 @@
 
 - Every one of these races was on the disk and played back to the same tick.
 - The hour ran on the version just before the four small repairs above. All other tests ran again after them, in the same three engines.
+
+## 2026-12-30 · Checked against the official rules (second agent)
+
+- The author sent the official rules as text, because the web page cannot be opened from the cloud session. Compared line by line with the entry. Three gaps:
+  - **The licence of the fonts was missing in the game file.** The Open Font License asks for it in every copy. The build now writes it at the end of the file, and a test looks for it.
+  - The method text did not say how the game solves the problem of a booth. It does now.
+  - No text said where the idea came from: an AI agent proposed it, and the author chose it after two others had been dropped. README and AI story say so now.
+- The build tool put a small helper for loading several files into the game, although the game is only one file. Switched off.
+- **Junie's own records** of its two big jobs are now in [`docs/junie`](junie). Reading them showed two things:
+  - The physics needed three test runs, not two: 9 failures, then 8, then none. Junie's log entry had said two, and we had copied it into the AI story. Corrected.
+  - After the repair of hole 5 one check failed, because the recorded robots did not fit the new hole any more. The comment in the test said what to do, and Junie did it. That is now part of the story.

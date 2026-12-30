@@ -6,11 +6,11 @@ Short version: we built the idea as a throwaway prototype, let two friends play 
 
 An event booth has little time and a lot of noise. A visitor stays for a minute or two, nobody reads instructions, a crowd stands behind the player, the Wi-Fi is bad or gone, and the staff has other things to do. Most small games fail there for simple reasons: they need an explanation, a login or a network, or they show an empty list of best times in the morning.
 
-So these were our rules: about one minute, one movement to learn, nothing to type, something to watch for the crowd, no network, and a course that is never empty.
+So these were our rules: about one minute, one movement to learn, nothing to type, something to watch for the crowd, no network, and a course that is never empty. The [README](../README.md#what-a-booth-needs-and-what-the-game-does) shows, line by line, what the game does about each problem.
 
 ## Steps
 
-1. **Prototype (December 24).** A rough version of the golf race, in one file. Two friends of the author played it.
+1. **Idea and prototype (December 24).** An AI agent proposed the idea, and the author chose it after two others had been dropped. Then came a rough version of the golf race, in one file. Two friends of the author played it.
 2. **Spec and checks.** The prototype was thrown away. What stayed are a [spec](spec.md), [tasks with checks](tasks.md), and 63 recorded shots and 3 recorded races that the new physics has to repeat.
 3. **Physics (December 29).** Written by Junie against those checks.
 4. **Robot golfers and the lab.** They play the course before people do, and they check five rules.

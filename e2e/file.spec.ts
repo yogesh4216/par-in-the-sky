@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,6 +15,11 @@ test('the booth file is under 2 MB and asks the network for nothing', { tag: '@e
   expect(await fastRaces(page, 0, 1)).toBe(1);
   expect(asked).toEqual([]);
   expect(await page.evaluate(() => document.fonts.check('400 30px "Lilita One"'))).toBe(true);
+});
+
+test('the booth file carries the licence of its fonts', () => {
+  const file = readFileSync(join(import.meta.dirname, '../dist/index.html'), 'utf8');
+  for (const words of ['Juan Montoreano', 'The Barlow Project Authors', 'SIL OPEN FONT LICENSE Version 1.1', 'TERMINATION', 'DISCLAIMER']) expect(file).toContain(words);
 });
 
 test('the web page gives out the booth file, and that file starts with an empty day', async ({ page, context }) => {
