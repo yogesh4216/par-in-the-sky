@@ -111,7 +111,7 @@ Then we did what had worked before: the checks first. Seven tests that fail, and
 
 In a quarter of an hour Junie repaired two of the four mistakes behind these tests, and both repairs were right. Twelve minutes later it took both back and did not say why. Its whole report was "Updated src/view/pace.ts, Updated src/day/day.ts". But both files were as before, and seven tests still failed. We opened the record of the session, found the two repairs and checked them. They are in the game now, word for word. The tip was repaired by the second agent. ([record](docs/junie/4-seven-failing-tests.md))
 
-To be fair: this was the same Junie, but not the same model. We use free models. The bigger ones had written the physics and repaired hole 5, and now their calls for the day were used up, so a small one answered. A better instruction did not help it. Two things did help, and they work with every model: **a check that a machine runs, and a record that the agent does not write from memory.**
+To be fair: this was the same Junie, but not the same model. We use free models, and each of them has only a small number of answers per day. On December 29 bigger ones did most of Junie's thinking: 42 of 55 steps. On December 30 their calls were used up, and the smallest one worked almost alone. A better instruction did not help it. Two things did help, and they work with every model: **a check that a machine runs, and a record that the agent does not write from memory.**
 
 ## Who did what
 
