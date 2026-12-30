@@ -16,6 +16,8 @@ export interface MapLook {
   /** Radius of the current player's ball. */
   readonly me: number;
   readonly number: number;
+  /** Holes beside each other. */
+  readonly columns: number;
 }
 
 /** All nine holes in small, with every ball. For the side panel and the second screen. */
@@ -29,6 +31,8 @@ export class CourseMap {
   sharpness = 1;
   #ground: HTMLCanvasElement | null = null;
   #frames: Frame[] = [];
+  /** Left and top of the space of each hole. */
+  #corners: [number, number][] = [];
   #width = 0;
   #height = 0;
   #density = 1;
@@ -52,17 +56,26 @@ export class CourseMap {
     this.#canvas.height = Math.round(this.#height * this.#density);
 
     const boxes = this.#course.map(bounds);
-    const [cellWidth, cellHeight] = [this.#width / 3, this.#height / 3];
+    const { columns } = this.look;
+    const [cellWidth, cellHeight] = [this.#width / columns, this.#height / Math.ceil(boxes.length / columns)];
     const widest = Math.max(...boxes.map(([left, , right]) => right - left)) + 2 * CLOUD;
     const highest = Math.max(...boxes.map(([, top, , bottom]) => bottom - top)) + 2 * CLOUD;
     const scale = Math.min((cellWidth - 6) / widest, (cellHeight - 6) / highest);
-    this.#frames = boxes.map(([left, top, right, bottom], i) =>
-      makeFrame(scale, false, ((i % 3) + 0.5) * cellWidth, (Math.floor(i / 3) + 0.5) * cellHeight, (left + right) / 2, (top + bottom) / 2));
+    this.#corners = boxes.map((_, i) => [(i % columns) * cellWidth, Math.floor(i / columns) * cellHeight]);
+    this.#frames = boxes.map(([left, top, right, bottom], i) => {
+      const [x, y] = this.#corners[i]!;
+      return makeFrame(scale, false, x + cellWidth / 2, y + cellHeight / 2, (left + right) / 2, (top + bottom) / 2);
+    });
   }
 
   /** Paint the holes again, for example after the fonts have arrived. */
   repaint(): void {
     this.#ground = null;
+  }
+
+  /** Pixels per course unit. */
+  get scale(): number {
+    return this.#frames[0]?.scale ?? 0;
   }
 
   /** Where a ball is on this map, in pixels. */
@@ -89,7 +102,8 @@ export class CourseMap {
       pen.lineJoin = 'round';
       pen.lineWidth = this.look.number * 0.24;
       pen.strokeStyle = '#1b62ab';
-      const [x, y] = [((i % 3) * this.#width) / 3 + this.look.number * 0.4, (Math.floor(i / 3) * this.#height) / 3 + this.look.number * 1.05];
+      const [left, top] = this.#corners[i]!;
+      const [x, y] = [left + this.look.number * 0.4, top + this.look.number * 1.05];
       pen.strokeText(String(i + 1), x, y);
       pen.fillStyle = '#fff';
       pen.fillText(String(i + 1), x, y);

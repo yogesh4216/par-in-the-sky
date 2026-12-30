@@ -110,7 +110,7 @@ The same page with `?board`, in a second window on a second monitor. The windows
 
 **New:** only the day and the movements of the player's hand travel between the windows. The second screen runs the same physics itself, a quarter of a second behind the player. It can be closed and opened in the middle of a race.
 
-It shows all nine holes with every ball, today's ten best times, the number of visitors, par, and the last visitor's name, time and place in that list. It must be readable from five metres: no text under 28 px on a 1920 × 1080 screen. The current player's ball is large and has a ring.
+It shows all nine holes with every ball, today's ten best times, the number of visitors, par, and the last visitor's name, time and place in that list. It must be readable from five metres: no text under 28 px on a Full HD monitor, lying (1920 × 1080) or upright (1080 × 1920). On an upright one, the holes stand in two columns and the list below them. Nothing that happens during the day moves the course. The current player's ball is large and has a ring.
 
 ## 8. Saved day and staff panel
 

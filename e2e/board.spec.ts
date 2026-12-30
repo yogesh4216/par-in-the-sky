@@ -59,30 +59,36 @@ test('the second screen gives the last player the place that the list shows', as
   }
 });
 
-test('nothing on the second screen is smaller than 28 pixels on a 1920 × 1080 screen', async ({ page, context }) => {
-  await open(page, FROM_DISK);
-  await fastRaces(page, 40, 12);
-  const [board] = await Promise.all([context.waitForEvent('page'), page.evaluate(() => {
-    const link = document.querySelectorAll<HTMLButtonElement>('.side button')[0]!;
-    link.click();
-  })]);
-  await board.setViewportSize({ width: 1920, height: 1080 });
-  await expect(board.locator('.people')).toHaveText('12 players today');
-  await expect(board.locator('.times tr')).toHaveCount(10);
-  await page.evaluate(() => (window as any).parInTheSky.game.start());
-  await expect(board.locator('.now')).toBeVisible();
-  const small = await board.evaluate(() => {
-    const found: string[] = [];
-    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) {
-      const element = walk.currentNode.parentElement!;
-      if (!walk.currentNode.textContent!.trim() || element.closest('script, noscript, [hidden]')) continue;
-      if (parseFloat(getComputedStyle(element).fontSize) < 28) found.push(walk.currentNode.textContent!);
-    }
-    return found;
+for (const [name, width, height] of [['lying', 1920, 1080], ['upright', 1080, 1920]] as const) {
+  test(`on ${name} Full HD monitors, nothing on the second screen is smaller than 28 pixels, and the holes are large`, { tag: '@everywhere' }, async ({ page, context }) => {
+    await open(page, FROM_DISK);
+    const [board] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Second screen' }).click()]);
+    await board.setViewportSize({ width, height });
+    await expect(board.locator('.people')).toHaveText('Be the first today!');
+    await board.evaluate(() => document.fonts.ready.then(() => undefined));
+    const map = await board.locator('.map').boundingBox();
+    await fastRaces(page, 40, 12);
+    await expect(board.locator('.people')).toHaveText('12 players today');
+    await expect(board.locator('.times tr')).toHaveCount(10);
+    await page.evaluate(() => (window as any).parInTheSky.game.start());
+    await expect(board.locator('.now')).toBeVisible();
+    const small = await board.evaluate(() => {
+      const found: string[] = [];
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        const element = walk.currentNode.parentElement!;
+        if (!walk.currentNode.textContent!.trim() || element.closest('script, noscript, [hidden]')) continue;
+        if (parseFloat(getComputedStyle(element).fontSize) < 28) found.push(walk.currentNode.textContent!);
+      }
+      return found;
+    });
+    expect(small).toEqual([]);
+    expect(await board.evaluate(() => [document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth])).toEqual([0, 0]);
+    const aside = await board.locator('aside').evaluate((element) => element.scrollHeight - element.clientHeight);
+    expect(aside).toBeLessThanOrEqual(0);
+    // The longest hole is 1130 units long, so it covers at least 340 pixels.
+    expect(await board.evaluate(() => (window as any).parInTheSky.board.scale)).toBeGreaterThan(0.3);
+    // Nothing that happens during the day moves the course.
+    expect(await board.locator('.map').boundingBox()).toEqual(map);
   });
-  expect(small).toEqual([]);
-  expect(await board.evaluate(() => [document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth])).toEqual([0, 0]);
-  const aside = await board.locator('aside').evaluate((element) => element.scrollHeight - element.clientHeight);
-  expect(aside).toBeLessThanOrEqual(0);
-});
+}

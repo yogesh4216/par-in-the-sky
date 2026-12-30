@@ -30,7 +30,7 @@ export class Board {
   readonly #nowName = make('b');
   readonly #nowPlace = make('span', { class: 'place' });
   readonly #nowClock = make('span', { class: 'clock' });
-  readonly #invite = make('p', { class: 'invite' }, 'Swipe the ball. Nine holes, about one minute.');
+  readonly #invite = make('p', { class: 'invite' }, 'Swipe the ball. ', make('span', {}, 'Nine holes, about one minute.'));
   readonly #times = make('table', { class: 'times' });
   readonly #par = make('p', { class: 'par' });
   readonly #lastText = make('p', { class: 'last' });
@@ -63,7 +63,7 @@ export class Board {
       make('footer', {}, this.#now, this.#invite),
       make('aside', {}, make('h2', {}, 'Fastest today'), this.#times, this.#par, this.#lastText),
     );
-    this.#map = new CourseMap(this.#mapCanvas, COURSE, { dot: 5, me: 15, number: 40 });
+    this.#map = new CourseMap(this.#mapCanvas, COURSE, { dot: 5, me: 15, number: 40, columns: 3 });
     this.#race = new Race(COURSE, this.#book.rivals(), false);
     this.#link = new Link('board', (message) => this.#hear(message));
     this.#link.partner = window.opener as Window | null;
@@ -178,10 +178,13 @@ export class Board {
     const dense = density(this.#pace.sharpness);
     this.#sky.width = Math.round(width * dense);
     this.#sky.height = Math.round(height * dense);
-    // Between holes 2 and 3, away from every word.
-    this.#backdrop = makeSky(width, height, dense, [0.455, 0.2]);
-    const size = Math.min(height / 1080, width / 1920);
-    this.#map.look = { dot: 5.5 * size, me: 17 * size, number: 40 * size };
+    // The same condition as `orientation: portrait` in the styles.
+    const upright = height >= width;
+    // Away from every word: between holes 2 and 3, or in the empty place beside hole 9.
+    const map = this.#mapCanvas.getBoundingClientRect();
+    this.#backdrop = makeSky(width, height, dense, upright ? [(map.left + map.width * 0.75) / width, (map.top + map.height * 0.9) / height] : [0.455, 0.2]);
+    const size = Math.min(Math.min(width, height) / 1080, Math.max(width, height) / 1920);
+    this.#map.look = { dot: 5.5 * size, me: 17 * size, number: 40 * size, columns: upright ? 2 : 3 };
     this.#map.sharpness = this.#pace.sharpness;
     this.#map.resize();
   }
@@ -217,5 +220,9 @@ export class Board {
   /** For the browser tests. */
   get race(): Race {
     return this.#race;
+  }
+
+  get scale(): number {
+    return this.#map.scale;
   }
 }

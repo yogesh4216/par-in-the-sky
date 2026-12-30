@@ -27,7 +27,7 @@ The web page shows a **sample day: 239 robots stand in for visitors**, so that y
 | Short visits | Nine holes take a typical robot golfer 48 seconds and a beginner robot 71 (middle times). After two minutes a race stops in any case. |
 | No explanation | The start button is already the first swipe. Nobody types anything. |
 | A fresh game for the next visitor | It goes back to the title by itself: after 25 seconds without a hand in a race, after 30 seconds on the end card. |
-| Something for the crowd | The second screen shows all nine holes with every ball, live, and the ten best times. No text is smaller than 28 pixels on a Full HD screen. |
+| Something for the crowd | The second screen shows all nine holes with every ball, live, and the ten best times. No text is smaller than 28 pixels on a Full HD monitor, lying or upright. |
 | No Wi-Fi | The whole game is one file of 0.4 MB. It asks the network for nothing, and the second screen works from the same file. |
 | A long day | Every race is on the disk when it ends. We kill the browser in a test, and the day is still there. |
 | Privacy | No accounts and no real names. Balls get names like "Lucky Otter". |
@@ -78,7 +78,7 @@ In WebStorm, the run configurations Play, Tests, Check and Booth file do the sam
 
 1. **Get the file.** On the [web page](https://yogesh4216.github.io/par-in-the-sky/) press "Staff", then "Download the booth file". Copy it to the computer of the booth. From now on you need no network.
 2. **Open it** in Chrome or Edge. The day starts empty, with 60 grey robots.
-3. **Second screen:** press "Second screen", drag the new window to the other monitor and double-click it for full screen.
+3. **Second screen:** press "Second screen", drag the new window to the other monitor and double-click it for full screen. An upright monitor works, too: the page has a layout of its own for it.
 4. **First screen:** hold S for two seconds. There you find full screen and sound.
 5. **Golden ball:** let a guest or somebody from your team set a time. Everybody races it, and the end card says who beat it.
 6. **In the evening:** play the day film, with all balls of the day at once. Then save the day file.

@@ -108,7 +108,7 @@ export class Game {
     root.replaceChildren(this.#view, this.#side);
 
     this.stage = new Stage(course, COURSE);
-    this.#map = new CourseMap(map, COURSE, { dot: 2, me: 6, number: 15 });
+    this.#map = new CourseMap(map, COURSE, { dot: 2, me: 6, number: 15, columns: 3 });
     this.race = new Race(COURSE, book.rivals(), false);
     this.link = new Link('game', (message) => this.#fromBoard(message));
 
