@@ -122,8 +122,35 @@ test('the golden ball: recorded by the staff, raced by everybody, and the card s
   await expect(page.locator('.golden')).toContainText('You beat Team Captain by');
   await fastRaces(page, slow, 1);
   await expect(page.locator('.golden')).toContainText('Team Captain was');
+  await fastRaces(page, middle, 1);
+  await expect(page.locator('.golden')).toHaveText('You and Team Captain needed exactly the same time!');
   day = (await savedDay(page))!;
-  expect(day.races).toHaveLength(2);
+  expect(day.races).toHaveLength(3);
+});
+
+test('whoever is right in the middle of the day has made par', async ({ page }) => {
+  await open(page, FROM_DISK);
+  const byTime = await page.evaluate(() => [0, 1, 2, 3, 4].sort((a, b) => (window as any).parInTheSky.robots(a).at(-1)[1] - (window as any).parInTheSky.robots(b).at(-1)[1]));
+  const [first, second, middle, fourth, fifth] = byTime as [number, number, number, number, number];
+  for (const robot of [fourth, first, fifth, second]) await fastRaces(page, robot, 1);
+  await expect(page.locator('.card')).toContainText('the middle time of the robots');
+  await fastRaces(page, middle, 1);
+  await expect(page.locator('.numbers')).toContainText('Par!right in the middle');
+  await expect(page.locator('.card')).toContainText("today's middle time");
+});
+
+test('the card, the list and the saved day agree on every place, also when two times are equal', async ({ page }) => {
+  await open(page, FROM_DISK);
+  // After 60 players no robot is left. The four after them play races that were there before, so their times are there twice.
+  await fastRaces(page, 0, 60);
+  for (const robot of [7, 23, 41, 58]) {
+    await fastRaces(page, robot, 1);
+    const ends = (await savedDay(page))!.races.map((race) => race.end);
+    const place = 1 + ends.filter((end) => end < ends.at(-1)!).length;
+    expect(ends.filter((end) => end === ends.at(-1))).toHaveLength(2);
+    await expect(page.locator('.card h1')).toHaveText(new RegExp(`^You came ${place}\\D+ of ${ends.length} balls$`));
+    await expect(page.locator('.side .mine td').first()).toHaveText(String(place));
+  }
 });
 
 test('the day film plays all balls and ends with the list', async ({ page }) => {
@@ -136,7 +163,7 @@ test('the day film plays all balls and ends with the list', async ({ page }) => 
     game.draw(1);
   });
   await expect(page.locator('.card h1')).toHaveText('That was today');
-  await expect(page.locator('.card')).toContainText('2 players');
+  await expect(page.locator('.goal')).toHaveText(/^2 players and 58 robots\. Par was \d\d\.\d s, the middle time of the robots\.$/);
   await expect(page.locator('.card .times tr')).toHaveCount(2);
 });
 

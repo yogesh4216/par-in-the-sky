@@ -1,5 +1,6 @@
 import type { Day } from '../../src/day/day.ts';
 import { raceFacts } from '../../src/game/facts.ts';
+import { RACE_LIMIT } from '../../src/game/race.ts';
 import { unpack } from '../../src/sim/record.ts';
 import type { Course } from '../../src/sim/types.ts';
 import { count } from '../../src/words.ts';
@@ -50,7 +51,7 @@ const trouble = ({ visitors, walkedAway, movedOn, fell }: HoleOfDay): number => 
 /** Plays every race of a day again and counts what happened on each hole. */
 export function measureDay(day: Day, course: Course, version: string): DayReport {
   const races = day.races.filter((race) => race.course === version);
-  const played = races.map((race) => raceFacts(unpack(race.flicks), course).holes);
+  const played = races.map((race) => raceFacts(unpack(race.flicks), course, race.end > 0 ? undefined : RACE_LIMIT).holes);
   const finished = races.filter((race) => race.end > 0);
   const holes = course.map(({ name }, i): HoleOfDay => {
     const here = played.flatMap((holes) => holes[i] ?? []);

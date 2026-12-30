@@ -8,8 +8,8 @@ import { ballPicture } from '../view/balls.ts';
 import { CourseMap } from '../view/map.ts';
 import { density, Pace } from '../view/pace.ts';
 import { makeSky, type Sky } from '../view/sky.ts';
-import { count, nth, seconds } from '../words.ts';
-import { Link, type FromBoard, type FromGame, type LastVisitor } from './link.ts';
+import { count, nth, parText, seconds } from '../words.ts';
+import { Link, type FromBoard, type FromGame } from './link.ts';
 
 /** The board runs this many ticks behind the player, so every message arrives before it is needed. */
 const DELAY = 30;
@@ -48,7 +48,7 @@ export class Board {
   #knownAt = 0;
   #doneAt = 0;
   #film = false;
-  #visitor: LastVisitor | null = null;
+  #visitor: string | null = null;
 
   constructor(root: HTMLElement) {
     this.#root = root;
@@ -157,10 +157,11 @@ export class Board {
   #showDay(): void {
     const { day, robots, visitors, par } = this.#book;
     write(this.#people, day.sample ? `Sample day: ${robots.length} robots race in place of visitors` : visitors === 0 ? 'Be the first today!' : `${count(visitors, 'player')} today`);
-    fillTimes(this.#times, this.#book.list(), 10, null, 13);
-    write(this.#par, `Par ${seconds(par.ticks)} s, ${par.byRobots ? 'the middle time of the robots' : "today's middle time"}`);
-    const last = this.#visitor;
-    write(this.#lastText, last ? `Last player: ${last.name}, ${nth(last.place)} of ${last.of}, ${seconds(last.end)} s` : '');
+    const times = this.#book.list();
+    fillTimes(this.#times, times, 10, null, 13);
+    write(this.#par, `Par ${parText(par)}`);
+    const last = times.find(({ name, robot }) => name === this.#visitor && !robot);
+    write(this.#lastText, last ? `Last player: ${last.name}, ${nth(last.place)} of ${times.length}, ${seconds(last.end)} s` : '');
   }
 
   #showNow(): void {

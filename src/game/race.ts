@@ -82,6 +82,11 @@ export class Race {
     return this.me?.mode === 'done';
   }
 
+  /** The page stops here. A ball that has dropped in time may still finish the hole, and with the last one the race. */
+  get over(): boolean {
+    return this.finished || (this.tick >= RACE_LIMIT && this.me?.mode !== 'holed');
+  }
+
   /** Every recorded ball has finished. */
   get crowdDone(): boolean {
     return this.runners.every((runner) => runner.playback.ball.mode === 'done');

@@ -4,7 +4,7 @@ import { NAME_COUNT, nameFor, robotName } from '../src/day/names.ts';
 import { ROBOTS } from '../src/day/robots.ts';
 import { COURSE } from '../src/holes/index.ts';
 import { playBack, unpack } from '../src/sim/record.ts';
-import { count, nth, seconds } from '../src/words.ts';
+import { count, gap, nth, seconds } from '../src/words.ts';
 
 const robots: RobotRecording[] = Array.from({ length: 239 }, (_, i) => ({ name: `Robot ${i + 1}`, end: 5000 + i * 10, flicks: '' }));
 const race = (end: number, course = 'this', name = 'Lucky Otter'): SavedRace => ({ name, at: 1, end, flicks: '', course });
@@ -125,6 +125,10 @@ describe('a day file', () => {
 });
 
 describe('words', () => {
+  it('never call a difference 0.0 seconds', () => {
+    expect([1, 5, 6, 36, -36, -1].map(gap)).toEqual(['less than 0.1 s', 'less than 0.1 s', '0.1 s', '0.3 s', '0.3 s', 'less than 0.1 s']);
+  });
+
   it('counts places the English way', () => {
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111, 112].map(nth)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '101st', '111th', '112th']);
     expect(seconds(6276)).toBe('52.3');

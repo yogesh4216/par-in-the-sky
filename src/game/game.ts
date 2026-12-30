@@ -1,4 +1,4 @@
-import { Link, type FromBoard, type FromGame, type LastVisitor } from '../board/link.ts';
+import { Link, type FromBoard, type FromGame } from '../board/link.ts';
 import type { DayBook, SavedRace } from '../day/day.ts';
 import type { DayStore } from '../day/store.ts';
 import { button, make, write } from '../dom.ts';
@@ -18,7 +18,7 @@ import { count, nth, seconds } from '../words.ts';
 import { endCard, filmCard, titleCard } from './cards.ts';
 import { raceFacts } from './facts.ts';
 import { fillTimes } from './lists.ts';
-import { Race, RACE_LIMIT, type Runner } from './race.ts';
+import { Race, type Runner } from './race.ts';
 import { tipFor } from './tip.ts';
 
 type Phase = 'title' | 'count' | 'race' | 'end' | 'film';
@@ -92,7 +92,8 @@ export class Game {
   #shotsAtTee = 0;
   #press: { x: number; y: number } | null = null;
   #lane: Lane | null = null;
-  #lastVisitor: LastVisitor | null = null;
+  /** The name of the last visitor who finished. */
+  #lastVisitor: string | null = null;
   readonly #events: SimEvent[] = [];
 
   constructor(root: HTMLElement, book: DayBook, store: DayStore, sound: Sound) {
@@ -305,7 +306,7 @@ export class Game {
     this.phase = 'end';
     this.#idle = 0;
     // Every number on the card comes from the recording, so the recording is checked each time, too.
-    const facts = raceFacts(race.flicks, COURSE);
+    const facts = raceFacts(race.flicks, COURSE, race.tick);
     const finished = race.finished && facts.ball.end === me.end;
     if (race.finished && !finished) this.trouble = 'A race did not play back to the same tick. It was not saved.';
 
@@ -325,13 +326,13 @@ export class Game {
     const rivals = race.runners;
     const place = 1 + rivals.filter((rival) => rival.end < me.end).length;
     const people = this.book.finished;
-    if (finished && !becameGolden) this.#lastVisitor = { name: this.#name, place, of: rivals.length + 1, end: me.end };
+    if (finished && !becameGolden) this.#lastVisitor = this.#name;
     const again = button('Race again', () => this.start(), 'go');
     const next = button('Next player', () => this.toTitle());
     this.#showCard(endCard({
       name: this.#name, end: finished ? me.end : null, hole: Math.min(9, me.hole + 1), place, of: rivals.length + 1,
       robots: rivals.filter((rival) => rival.kind === 'robot').length,
-      peoplePlace: 1 + people.filter((race) => race.end < me.end).length, people: people.length, par: this.book.par.ticks, parByRobots: this.book.par.byRobots,
+      peoplePlace: 1 + people.filter((race) => race.end < me.end).length, people: people.length, par: this.book.par,
       inOne: facts.holes.filter((hole) => hole.inOne).length, tip: tipFor(facts.shots, COURSE), golden: becameGolden ? null : this.book.golden, becameGolden,
     }, [again, next]));
     again.disabled = next.disabled = true;
@@ -373,7 +374,7 @@ export class Game {
   #fillSide(): void {
     const entries = this.book.list();
     for (let rows = 10; rows >= 2; rows--) {
-      fillTimes(this.#times, entries, rows, this.#lastVisitor?.name ?? null);
+      fillTimes(this.#times, entries, rows, this.#lastVisitor);
       if (this.#side.scrollHeight <= this.#side.clientHeight) return;
     }
   }
@@ -465,7 +466,7 @@ export class Game {
       this.#time -= TICK;
       race.advance(this.#events);
       if (race.me && race.tick % 3 === 0) this.stage.trace(race.me);
-      if (this.phase === 'race' && (race.finished || race.tick >= RACE_LIMIT)) {
+      if (this.phase === 'race' && race.over) {
         this.#react();
         this.#finish();
         return;
@@ -521,7 +522,7 @@ export class Game {
   #filmEnds(): void {
     const table = make('table', { class: 'times' });
     fillTimes(table, this.book.list(), 10, null);
-    this.#showCard(filmCard(this.book.visitors, this.book.par.ticks, table, [button('Back to the start', () => this.toTitle(), 'go')]));
+    this.#showCard(filmCard(this.book.visitors, this.book.robots.length, this.book.par, table, [button('Back to the start', () => this.toTitle(), 'go')]));
     this.#effects.confetti(this.stage.width / 2, this.stage.height / 3, 90);
     this.#sound.cheer(true);
   }

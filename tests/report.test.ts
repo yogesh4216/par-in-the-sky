@@ -32,6 +32,13 @@ test('races from another course and unfinished races are told apart', () => {
   expect(describeDay(report)).toContain('1 race is left out');
 });
 
+test('a race that was stopped counts only for the holes that the visitor has seen', () => {
+  // This visitor never touched the ball: five holes of 20 seconds, and on the sixth the two minutes were over.
+  const report = measureDay({ ...newDay(0, false), races: [{ ...race(4), end: 0, flicks: '' }] }, COURSE, COURSE_VERSION);
+  expect(report.holes.map((hole) => hole.visitors)).toEqual([1, 1, 1, 1, 1, 0, 0, 0, 0]);
+  expect(report.holes.map((hole) => hole.movedOn)).toEqual([1, 1, 1, 1, 1, 0, 0, 0, 0]);
+});
+
 test('an empty day gives a report without numbers instead of a crash', () => {
   const text = describeDay(measureDay(newDay(0, false), COURSE, COURSE_VERSION));
   expect(text).toContain('0 races: 0 finished');

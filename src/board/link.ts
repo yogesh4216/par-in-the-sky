@@ -1,16 +1,10 @@
 import type { Day } from '../day/day.ts';
 import type { HandAct } from '../game/race.ts';
 
-export interface LastVisitor {
-  readonly name: string;
-  readonly place: number;
-  readonly of: number;
-  readonly end: number;
-}
-
 /** What the game tells the second screen. The second screen runs the same physics, so a race is only a list of hand movements. */
 export type FromGame =
-  | { readonly kind: 'day'; readonly day: Day; readonly last: LastVisitor | null }
+  /** `last` is the name of the last visitor who finished. */
+  | { readonly kind: 'day'; readonly day: Day; readonly last: string | null }
   | { readonly kind: 'race'; readonly name: string; readonly tick: number; readonly acts: readonly HandAct[] }
   | { readonly kind: 'acts'; readonly tick: number; readonly acts: readonly HandAct[] }
   | { readonly kind: 'idle' }

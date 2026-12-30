@@ -48,6 +48,8 @@ h3 {
 
 p {
   margin: 0;
+  /* No single word alone in the last line, where the browser can do that. */
+  text-wrap: pretty;
 }
 
 button,

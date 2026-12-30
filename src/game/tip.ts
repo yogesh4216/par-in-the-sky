@@ -4,11 +4,11 @@ import { step } from '../sim/step.ts';
 import type { Course } from '../sim/types.ts';
 import type { Shot } from './facts.ts';
 
-/** Would this flick have dropped, aimed a little differently or with other power? */
+/** Would this flick have put the ball in before the hole really ended, aimed a little differently or with other power? */
 export function wouldDrop(shot: Shot, course: Course, turn: number, strength: number): boolean {
   const ball = { ...newBall(course), hole: shot.hole, start: shot.holeStart, x: shot.x, y: shot.y, spotX: shot.x, spotY: shot.y };
   flick(ball, roundAngle(shot.angle + turn), roundPower(shot.power * strength));
-  for (let i = 0; i < 700; i++) {
+  for (let i = 0; i < 700 && shot.tick + i <= shot.holeEnd; i++) {
     step(ball, shot.tick + i, course);
     if (ball.mode === 'holed') return ball.movedOn === 0;
     if (ball.mode === 'falling') return false;
@@ -29,9 +29,11 @@ const ADVICE: readonly { readonly say: string; readonly helps: (shot: Shot, cour
 
 /** One sentence about the misses of this race: the one change that would have dropped the most balls. */
 export function tipFor(shots: readonly Shot[], course: Course): string {
-  const misses = shots.filter((shot) => !wouldDrop(shot, course, 0, 1));
+  const misses = shots.filter((shot) => shot.missed);
   if (misses.length === 0) return 'Every shot went in. Perfect!';
-  const best = ADVICE.map(({ say, helps }) => ({ say, saved: misses.filter((shot) => helps(shot, course)).length })).sort((a, b) => b.saved - a.saved)[0]!;
+  const rolling = misses.filter((shot) => wouldDrop(shot, course, 0, 1));
+  const others = misses.filter((shot) => !rolling.includes(shot));
+  const best = [{ say: 'let the ball roll longer', saved: rolling.length }, ...ADVICE.map(({ say, helps }) => ({ say, saved: others.filter((shot) => helps(shot, course)).length }))].sort((a, b) => b.saved - a.saved)[0]!;
   if (best.saved >= 2) return `Tip: ${best.say}. That would have saved ${best.saved} of your ${misses.length} misses.`;
-  return misses.length === 1 ? 'You missed only once.' : `You missed ${misses.length} times, each time in a different way.`;
+  return misses.length === 1 ? 'You missed only once.' : `You missed ${misses.length} times. No single change would have helped more than once.`;
 }

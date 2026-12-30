@@ -47,6 +47,31 @@ test.describe('on a phone', () => {
   });
 });
 
+test('a ball that is still rolling after two minutes is not in', async ({ page }) => {
+  await open(page, FROM_DISK);
+  await page.evaluate(() => {
+    const { game } = (window as any).parInTheSky;
+    game.start();
+    let done = 0;
+    while (game.phase !== 'end') {
+      const { race, phase } = game;
+      if (phase === 'race' && done === 0 && race.tick === 14_360) {
+        race.press();
+        done++;
+      } else if (phase === 'race' && done === 1 && race.tick === 14_390) {
+        race.flick(0, 0.7);
+        done++;
+      }
+      game.touched();
+      game.advance(1 / 240);
+    }
+  });
+  // One second more, and this ball would have been a hole in one.
+  await expect(page.locator('.card h1')).toHaveText("Time's up on hole 6");
+  await expect(page.locator('.numbers')).toHaveText('5holes done0holes with one shot');
+  await expect(page.locator('.tip')).toHaveText('You missed only once.');
+});
+
 test('goes back to the title by itself: 25 seconds without input in a race, 30 on the end card', { tag: '@everywhere' }, async ({ page }) => {
   await page.clock.install();
   await open(page, FROM_DISK);

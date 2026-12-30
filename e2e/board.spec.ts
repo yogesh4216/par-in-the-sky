@@ -46,6 +46,19 @@ for (const [name, address] of [['two windows of a file on disk', FROM_DISK], ['t
   });
 }
 
+test('the second screen gives the last player the place that the list shows', async ({ page, context }) => {
+  await open(page, FROM_DISK);
+  const [board] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Second screen' }).click()]);
+  // Three visitors, and the last one is the slowest. On the course there are 57 robots, too, but the list counts people only.
+  const bySpeed = await page.evaluate(() => [0, 1, 2].sort((a, b) => (window as any).parInTheSky.robots(a).at(-1)[1] - (window as any).parInTheSky.robots(b).at(-1)[1]));
+  for (const [i, robot] of bySpeed.entries()) {
+    await fastRaces(page, robot, 1);
+    const name = await page.locator('.card strong').textContent();
+    await expect(board.locator('.last')).toHaveText(new RegExp(`^Last player: ${name}, ${['1st', '2nd', '3rd'][i]} of ${i + 1}, \\d+\\.\\d s$`));
+    await expect(board.locator('.times tr', { hasText: name! }).locator('td').first()).toHaveText(String(i + 1));
+  }
+});
+
 test('nothing on the second screen is smaller than 28 pixels on a 1920 × 1080 screen', async ({ page, context }) => {
   await open(page, FROM_DISK);
   await fastRaces(page, 40, 12);

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { raceFacts } from '../src/game/facts.ts';
-import { Race, type Rival } from '../src/game/race.ts';
+import { Race, RACE_LIMIT, type Rival } from '../src/game/race.ts';
 import { tipFor, wouldDrop } from '../src/game/tip.ts';
 import { COURSE } from '../src/holes/index.ts';
-import { learnCourse, robotRace, TYPICAL } from '../src/robots/golfer.ts';
+import { BEGINNER, learnCourse, robotRace, TYPICAL } from '../src/robots/golfer.ts';
 import { seededRandom } from '../src/robots/random.ts';
 import { playBack } from '../src/sim/record.ts';
-import type { SimEvent } from '../src/sim/types.ts';
+import type { Flick, SimEvent } from '../src/sim/types.ts';
 
 const known = learnCourse(COURSE);
 const robots = Array.from({ length: 12 }, (_, i) => robotRace(known, 300 + i, TYPICAL));
@@ -15,7 +15,7 @@ const rivals: Rival[] = robots.map((robot, i) => ({ name: `Robot ${i}`, kind: 'r
 /** Plays a recorded race through the player's controls, the way the page does. */
 function playByHand(race: Race, flicks: (typeof robots)[number]['flicks'], events?: SimEvent[]): void {
   let next = 0;
-  while (!race.finished && race.tick < 30_000) {
+  while (!race.over && race.tick < 30_000) {
     const flick = flicks[next];
     if (flick && race.tick === flick[0]) race.press();
     if (flick && race.tick === flick[1]) {
@@ -44,6 +44,22 @@ describe('a race', () => {
     while (!race.crowdDone) race.advance();
     const faster = robots.slice(1).filter((robot) => robot.ball.end < robots[0]!.ball.end).length;
     expect(race.rank().place).toBe(1 + faster);
+  });
+
+  it('is over after two minutes, but not for a ball that is already in the last cup', () => {
+    const nobody = new Race(COURSE, [], true);
+    playByHand(nobody, []);
+    expect([nobody.finished, nobody.tick, nobody.me!.mode]).toEqual([false, RACE_LIMIT, 'rolling']);
+
+    // A robot that thinks for a long time, and whose last ball drops half a second before the end.
+    const slow = { ...BEGINNER, think: 4 };
+    let seed = 1;
+    let robot = robotRace(known, seed, slow);
+    const lastCup = () => robot.ball.splits.at(-1)!;
+    while (lastCup() >= RACE_LIMIT || lastCup() < RACE_LIMIT - 80) robot = robotRace(known, ++seed, slow);
+    const race = new Race(COURSE, [], true);
+    playByHand(race, robot.flicks);
+    expect([race.finished, race.me!.splits.length, race.me!.end]).toEqual([true, 9, robot.ball.end]);
   });
 
   it('puts the ball down again without a shot, and ignores a flick after the ball is gone', () => {
@@ -177,6 +193,16 @@ describe('facts and tip', () => {
     const tooFarRight = { ...caught, angle: (12 * Math.PI) / 180 };
     expect(tipFor([caught, caught, tooFarRight, tooFarRight, tooFarRight], COURSE)).toBe('Tip: aim a little more to the left. That would have saved 3 of your 5 misses.');
     expect(tipFor([caught, caught, caught, tooFarRight, tooFarRight], COURSE)).toBe('Tip: let the ball roll longer. That would have saved 3 of your 5 misses.');
+  });
+
+  it('knows nothing that comes after the end of a race that was stopped', () => {
+    // Nobody touches the ball for nearly two minutes. The only flick comes ten ticks before the end, and the ball would be in at tick 105 after it.
+    const late: Flick[] = [[RACE_LIMIT - 40, RACE_LIMIT - 10, 0, 0.7]];
+    expect(raceFacts(late, COURSE).ball.splits[5]).toBe(RACE_LIMIT + 105);
+    const { shots, holes } = raceFacts(late, COURSE, RACE_LIMIT);
+    expect(holes.map((hole) => hole.movedOn)).toEqual([true, true, true, true, true]);
+    expect(shots.map((shot) => [shot.hole, shot.missed, shot.holeEnd])).toEqual([[5, true, RACE_LIMIT]]);
+    expect(tipFor(shots, COURSE)).toBe('You missed only once.');
   });
 
   it('claims nothing about misses that no small change would have saved', () => {
