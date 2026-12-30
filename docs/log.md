@@ -187,3 +187,23 @@ Found by asking of every number and every sentence on the screens: where does it
 
 - docs/method.md said that a test plays all 239 recorded races again and compares them with the tip. **That was not true.** We had made this comparison once, by hand, and the tests here only looked at 12 races.
 - Now there is such a test: `tests/truth.test.ts`. It works out the whole sentence on the card in a second way, line by line from the spec, and shares only the physics with the game. All 239 sentences are right, word for word. On the code from before the repair, 195 of the 239 are wrong.
+
+## 2026-12-30 · Fixed the tip, rankings and sharpness (Junie CLI, second try)
+
+*Junie's own entry, word for word, from the second try at the seven failing tests ([record](junie/5-seven-failing-tests-again.md)). It worked on the code from before all repairs, so its 130 tests are the ones from that moment.*
+
+- Repaired the tip on the end card, the place in the times list and the sharpness of the picture. All seven failing tests now pass.
+- **Tip:** `raceFacts` now writes down whether a flick missed and when the hole ended. `wouldDrop` checks whether a change really holes the ball before that end. The tip now knows about balls that only had to roll on, and it follows the list of changes and the equal-numbers rule from the spec.
+- **Mistake found by tests:** at first `missed` and `holeEnd` were missing from the interface, and `race.test.ts` caught it. Then the logic for "let the ball roll longer" was missing, caught by the same test.
+- **Times list:** when two visitors have the same time, they now share the same place. `day.test.ts` caught the old "1, 2, 3" ranking.
+- **Sharpness:** a slow computer that has a slower moment now keeps its lowest sharpness step, instead of falling back to a slower picture forever. `pace.test.ts` caught a version that decremented the step even when it was already at 0.
+- **TypeScript:** the final `npm run check` caught two "Object is possibly undefined" errors in `src/game/tip.ts` because of the strict rules. Added guards for the array lookups.
+- All 130 tests pass and the build is ready.
+
+## 2026-12-30 · Junie was right, and our test was wrong (second agent)
+
+- The same prompt and the same code as in the first try, five hours later, when the bigger free models answered again. They gave 47 of the 48 answers. After 32 minutes all seven tests were green. No test was changed, and the report is right.
+- The new test `tests/truth.test.ts` said that Junie's tip was wrong in 2 of the 239 recorded races. **It was the other way round.** The spec counts a change if the ball is in "before the visitor really finished the hole". In both races a ball would have been in at the very same moment. The second agent's code and its test counted that as "before". So two cards in the game were wrong, and the test could not see it, because both came from the same head.
+- Now the spec says it more clearly, the test asks for it, and a second test looks at exactly this moment. Both failed with the old code in the game.
+- **Junie's repair of the tip replaces the second agent's**: `src/game/tip.ts` word for word, `src/game/facts.ts` with one addition by the second agent, for races that were stopped after two minutes. The two small repairs from the first try stay.
+- The bug hunt with the new skill waits. The bigger models had no answers left for today, and a fair try needs them. Until then the skill is not in `.junie/skills`: we do not hand out an instruction that has not helped yet.

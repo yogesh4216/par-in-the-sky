@@ -6,11 +6,12 @@
 
 ![1,500 robots play hole 5 at the same time. After 20 seconds, 12% of the beginners are still there, most of them on the narrow start.](docs/pictures/1500-robots.gif)
 
-**Three moments, if you have only one minute:**
+**Four moments, if you have only one minute:**
 
 - [The prompt that worked](#the-prompt-that-worked): one line, and Junie repaired a golf hole with a tool that we had made for it.
 - [The change it took back](#the-change-it-took-back): it looked like a good idea, and the robots said no.
 - [The report that we did not accept](#the-report-that-we-did-not-accept): "high robustness", while a sentence on the end card was wrong in 179 of 239 races.
+- [The second chance](#the-second-chance): the same prompt with a bigger model. Our test said that Junie was wrong. Junie was right.
 
 ## Junie's jobs in this project
 
@@ -19,8 +20,9 @@
 | Project skeleton: build into one file, run configurations, first GitHub workflow | Junie in WebStorm, December 24 | the project still stands on it |
 | Physics and recordings, about 590 lines | Junie CLI, December 29 | passes 78 checks that were there first, and no line has changed since |
 | Repair of hole 5 | Junie CLI with a tool and a skill of its own, December 29 | beginners who get stuck: 12.0% before, 1.1% after |
-| Two small repairs: slow computers keep the faster picture, and equal times share a place | Junie CLI, December 30 | in the game, although Junie had taken them back at the end |
 | Looking for bugs | Junie CLI, December 30 | "no bug". That was wrong |
+| Two small repairs: slow computers keep the faster picture, and equal times share a place | Junie CLI, December 30, first try at seven failing tests | in the game, although Junie had taken them back at the end |
+| Repair of the tip on the end card | Junie CLI, December 30, second try at the same tests | in the game: right in all 239 recorded races |
 
 Junie's own records of the CLI sessions are in [`docs/junie`](docs/junie). What a second agent did stands [below](#who-did-what).
 
@@ -109,13 +111,37 @@ Then we did what had worked before: the checks first. Seven tests that fail, and
 
 > Seven tests fail in tests/race.test.ts, tests/day.test.ts and tests/pace.test.ts. Read "The tip" in section 2 of docs/spec.md and repair the code until all tests pass. Do not change any test. Do not commit.
 
-In a quarter of an hour Junie repaired two of the four mistakes behind these tests, and both repairs were right. Twelve minutes later it took both back and did not say why. Its whole report was "Updated src/view/pace.ts, Updated src/day/day.ts". But both files were as before, and seven tests still failed. We opened the record of the session, found the two repairs and checked them. They are in the game now, word for word. The tip was repaired by the second agent. ([record](docs/junie/4-seven-failing-tests.md))
+In a quarter of an hour Junie repaired two of the four mistakes behind these tests, and both repairs were right. Twelve minutes later it took both back and did not say why. Its whole report was "Updated src/view/pace.ts, Updated src/day/day.ts". But both files were as before, and seven tests still failed. We opened the record of the session, found the two repairs and checked them. They are in the game now, word for word. ([record](docs/junie/4-seven-failing-tests.md))
 
-To be fair: this was the same Junie, but not the same model. We use free models, and each of them has only a small number of answers per day. On December 29 bigger ones did most of Junie's thinking: 42 of 55 steps. On December 30 their calls were used up, and the smallest one worked almost alone. A better instruction did not help it. Two things did help, and they work with every model: **a check that a machine runs, and a record that the agent does not write from memory.**
+The tip was still wrong, so the second agent repaired it. But that was not the end.
+
+## The second chance
+
+It was the same Junie as the day before, but not the same model. We use free models, and each of them has only a small number of answers per day. On December 29 bigger ones did most of Junie's thinking: 42 of 55 steps. On December 30 their calls were used up, and the smallest one worked almost alone.
+
+So we waited until the bigger ones answered again. Then Junie got the same prompt and the same code once more:
+
+| | First try | Second try |
+|---|---|---|
+| Who gave the answers | the smallest model, all of them | bigger models, 47 of 48 |
+| Time | 32 minutes | 32 minutes |
+| Failing tests at the end | 7 of 7 | none |
+| End cards that are right, of 239 recorded races | 44 | 239 |
+| Junie's record | [4](docs/junie/4-seven-failing-tests.md) | [5](docs/junie/5-seven-failing-tests-again.md) |
+
+The number 239 was a surprise. While Junie worked, the second agent wrote a [test](tests/truth.test.ts) that works out the whole sentence on the card in a second way. With the second agent's own repair, all 239 cards passed. With Junie's, two failed.
+
+We looked at these two races. The spec says that a change counts if it puts the ball into the cup "before the visitor really finished the hole". In both races, there is a ball that would have been in at the very same moment, in the same 1/120 of a second. The second agent had counted that as "before", in its code and in its test. Junie had read the sentence exactly.
+
+**So Junie was right, and the test was wrong.** The test now asks for what the spec says, and the repair in the game is Junie's.
+
+A check is written by somebody, too, and this one had the same mistake as the code of its author. A second version found it, made from the same spec without a look at the first one. That is how we had checked the physics, too.
+
+Two tries are not a study. But with the same prompt, the smallest model ended with nothing, and bigger ones with everything. And three things helped with every model: **a check that a machine runs, a record that the agent does not write from memory, and a spec that settles who is right.**
 
 ## Who did what
 
-We used two agents, and we want to be clear about it. Junie made the project skeleton in WebStorm and, as Junie CLI, the physics, the repair of hole 5 and two small repairs. A second AI agent made the rest and gave Junie CLI its jobs, and the idea came from it, too. A person chose the idea, made the decisions, and tried the game with friends. The [work log](docs/log.md) has every step.
+We used two agents, and we want to be clear about it. Junie made the project skeleton in WebStorm and, as Junie CLI, the physics, the repair of hole 5, the repair of the tip on the end card, and two small repairs. A second AI agent made the rest and gave Junie CLI its jobs, and the idea came from it, too. A person chose the idea, made the decisions, and tried the game with friends. The [work log](docs/log.md) has every step.
 
 ## What went wrong
 
@@ -124,6 +150,7 @@ We used two agents, and we want to be clear about it. Junie made the project ske
 - Junie's log said that the second run of the physics checks passed. Its session record says: the third. We had copied the wrong number into this story, and found it only when we read the record.
 - The game passed every test in one browser engine and failed in two others. One of them complained 41,000 times in a single test. Since then, whole races run in three engines with every push.
 - The wider hole 5 has a price: typical robots do not make a hole in one there any more. It was 7% before.
+- Our text about the tests said that a test compares the end card with all 239 recorded races. There was no such test. We had made this comparison once, by hand. Now there is one.
 
 ## What you can copy
 
@@ -133,5 +160,6 @@ We used two agents, and we want to be clear about it. Junie made the project ske
 4. **Write the checks before the code**, and let each failing check say what to do next.
 5. **Keep a record that the agent does not write from memory.** Our tool writes the numbers of every test into a file, and Junie CLI keeps a record of each session. Most of Junie's reports were right in the main point. But one left out the change it took back, one counted wrong, and one named two repairs that were gone again. The record had them all.
 6. **Do not ask "any bugs?"** Take a number on the screen, ask what it should be, and let somebody count it in a second way.
+7. **When a check and the code disagree, read the spec** before you believe the check.
 
 You can try it: open the project in a JetBrains IDE with Junie, make a hole in `src/holes` worse, and say "Hole 5 fails rule C. Fix it."

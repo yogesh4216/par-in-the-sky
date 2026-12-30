@@ -199,6 +199,13 @@ describe('facts and tip', () => {
     expect(tipFor(shots, COURSE)).toBe('Tip: swipe a little harder. That would have saved 2 of your 2 misses.');
   });
 
+  it('does not count a ball that would only have been in at the same moment', () => {
+    // Without the hand, this ball is in at tick 302.
+    const caught = { ...straight, tick: 20, power: 0.45, missed: true };
+    expect(wouldDrop({ ...caught, holeEnd: 303 }, COURSE, 0, 1)).toBe(true);
+    expect(wouldDrop({ ...caught, holeEnd: 302 }, COURSE, 0, 1)).toBe(false);
+  });
+
   it('counts a ball that only had to roll on for nothing but that', () => {
     // Both would also have dropped with another aim. That was not the mistake.
     const caught = { ...straight, missed: true };

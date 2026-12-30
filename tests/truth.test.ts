@@ -56,7 +56,7 @@ function watch(flicks: readonly Flick[]): Swipe[] {
   return swipes;
 }
 
-/** The same swipe once more, with another aim or other power, and nobody touches the ball. Is it in before the hole was really over? */
+/** The same swipe once more, with another aim or other power, and nobody touches the ball. Is it in before the hole was really over? At the same moment is not before. */
 function dropsWith(swipe: Swipe, degrees: number, strength: number): boolean {
   const ball = newBall(COURSE);
   ball.hole = swipe.hole;
@@ -65,7 +65,7 @@ function dropsWith(swipe: Swipe, degrees: number, strength: number): boolean {
   ball.y = swipe.y;
   press(ball);
   flick(ball, swipe.angle + (degrees * Math.PI) / 180, swipe.power * strength);
-  for (let t = swipe.tick; t <= swipe.holeEnd; t++) {
+  for (let t = swipe.tick; t < swipe.holeEnd; t++) {
     step(ball, t, COURSE);
     if (ball.mode === 'holed') return ball.movedOn === 0;
     if (ball.mode === 'falling') return false;

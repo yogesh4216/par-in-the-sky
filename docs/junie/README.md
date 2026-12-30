@@ -8,8 +8,9 @@ Junie CLI keeps a record of every session: what it read, which tool it called, e
 | [2. Hole 5](2-hole-5.md) | "Hole 5 fails rule C. Fix it. Do not commit." Four versions tested, one change taken back. | 28 minutes |
 | [3. Look for bugs](3-look-for-bugs.md) | Eight green tests and "no bug". We did not accept that. | 17 minutes |
 | [4. Seven failing tests](4-seven-failing-tests.md) | Two right repairs, both taken back at the end. We kept them. | 32 minutes |
+| [5. The same seven tests again](5-seven-failing-tests-again.md) | Same prompt, same code, bigger models: all seven green. The repair of the tip is in the game. | 32 minutes |
 
-Junie CLI ran with free models. In jobs 1 and 2, bigger ones did most of the work. In jobs 3 and 4 the smallest one worked almost alone, because the others had used up their calls for the day. A second try at job 3 was stopped after 21 minutes without a result. The [work log](../log.md) says more about it.
+Junie CLI ran with free models. In jobs 1, 2 and 5, bigger ones did most of the work. In jobs 3 and 4 the smallest one worked almost alone, because the others had used up their calls for the day. A second try at job 3 was stopped after 21 minutes without a result. The [work log](../log.md) says more about it.
 
 Junie's first job, the project skeleton, ran inside WebStorm on December 24, so there is no file here. Junie's own notes about it are the first two entries of the [work log](../log.md).
 
