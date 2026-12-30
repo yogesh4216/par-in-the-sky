@@ -63,11 +63,11 @@ Rule E is the fairness rule: whoever shoots better should usually win, but not a
 
 ## How we know that the end card tells the truth
 
-A test plays all 239 recorded races again, counts how often the ball really did not go in, and compares that with the tip on the card. We made this comparison late, on December 30, and it found a mistake that 123 green tests had not seen: in 179 of the 239 races the tip named too few misses. It is repaired now. [The story](../AI_SHOWCASE.md#the-report-that-we-did-not-accept) has the two cards side by side.
+[A test](../tests/truth.test.ts) plays all 239 recorded races again and works out the sentence on the card in a second way, without the code behind the card. Both have to be the same, word for word. We made this comparison late, on December 30, and it found a mistake that 123 green tests had not seen: in 179 of the 239 races the tip named too few misses. It is repaired now, and all 239 sentences are right. [The story](../AI_SHOWCASE.md#the-report-that-we-did-not-accept) has the two cards side by side.
 
 ## Tests
 
-With every push, GitHub runs types, 135 unit tests, the lab with its five rules, and whole races in three browser engines, with a mouse, a finger or only the keyboard. Some of them do what happens at a booth: the network goes away, somebody walks off in the middle of a race, the browser gets killed, a window is closed and opened again. In a long run, 200 races in a row used no more memory at the end than at the start. And once, robot visitors came for a whole hour at normal speed, in each of the three engines: 122 finished a race, 24 walked away in the middle, and nothing went wrong.
+With every push, GitHub runs types, 136 unit tests, the lab with its five rules, and whole races in three browser engines, with a mouse, a finger or only the keyboard. Some of them do what happens at a booth: the network goes away, somebody walks off in the middle of a race, the browser gets killed, a window is closed and opened again. In a long run, 200 races in a row used no more memory at the end than at the start. And once, robot visitors came for a whole hour at normal speed, in each of the three engines: 122 finished a race, 24 walked away in the middle, and nothing went wrong.
 
 ## What we did not test
 
