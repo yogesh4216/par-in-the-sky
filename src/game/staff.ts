@@ -58,7 +58,7 @@ export class StaffPanel {
 
   async #show(): Promise<void> {
     const game = this.#game;
-    const { day, visitors, golden } = game.book;
+    const { day, visitors, finished, golden } = game.book;
     const spare = await this.#store.spare().catch(() => null);
     const left = day.left.reduce((sum, n) => sum + n, 0);
     const saved = {
@@ -121,7 +121,8 @@ export class StaffPanel {
       button('Load day file', () => file.click()),
       file,
     ), line(
-      this.#askTwice('New day', `Really? ${visitors === 0 ? 'The course starts again' : `The balls of ${count(visitors, 'player')} leave the course`}.`, 'Yes, start a new day', () => game.changeDay(newDay(Date.now(), false))),
+      // Only players who finished have a ball on the course.
+      this.#askTwice('New day', `Really? ${finished.length === 0 ? 'The course starts again' : finished.length === 1 ? 'The ball of 1 player leaves the course' : `The balls of ${finished.length} players leave the course`}.`, 'Yes, start a new day', () => game.changeDay(newDay(Date.now(), false))),
       ...(day.sample ? [] : [this.#askTwice('Sample day', 'Really? Robots stand in for visitors, and the balls of today leave the course.', 'Yes, show the sample day', () => game.changeDay(newDay(Date.now(), true)))]),
       ...(spare ? [this.#askTwice(`Back to the day before (${count(spare.races.length, 'player')})`, 'Really? Today and the day before change places.', 'Yes, go back', () => game.changeDay(spare))] : []),
     ));

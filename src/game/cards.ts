@@ -45,6 +45,7 @@ export interface EndFacts {
   readonly place: number;
   readonly of: number;
   readonly robots: number;
+  /** The place among everybody who played today, and how many that are. */
   readonly peoplePlace: number;
   readonly people: number;
   readonly par: Par;
@@ -58,7 +59,7 @@ export interface EndFacts {
 /** One sentence about the visitor and the golden ball. */
 function duel({ name, end }: { readonly name: string; readonly end: number }, mine: number): string {
   if (mine === end) return `You and ${name} needed exactly the same time!`;
-  return mine < end ? `You beat ${name} by ${gap(end - mine)}!` : `${name} was ${gap(mine - end)} faster.`;
+  return mine < end ? `You beat ${name} by ${gap(mine, end)}!` : `${name} was ${gap(mine, end)} faster.`;
 }
 
 const number = (value: string, text: string) => make('div', {}, make('b', {}, value), text);
@@ -76,13 +77,13 @@ export function endCard(facts: EndFacts, buttons: readonly HTMLButtonElement[]):
     const robots = facts.robots === facts.of - 1 ? 'The others are all robots.' : `${count(facts.robots, 'of them is a robot', 'of them are robots')}.`;
     notes.push(make('p', { class: 'small' }, facts.people > 1 ? `${robots} Among today's ${facts.people} players you are ${nth(facts.peoplePlace)}.` : robots));
   }
-  const ahead = facts.par.ticks - facts.end;
+  const par = facts.par.ticks;
   return [
     make('h1', {}, `You came ${nth(facts.place)} `, make('span', {}, `of ${facts.of} balls`)),
     ...notes,
     make('div', { class: 'numbers' },
       number(`${seconds(facts.end)} s`, 'your time'),
-      seconds(Math.abs(ahead)) === '0.0' ? number('Par!', 'right in the middle') : number(gap(ahead), `${ahead > 0 ? 'faster' : 'slower'} than par`),
+      seconds(facts.end) === seconds(par) ? number('Par!', 'right in the middle') : number(gap(facts.end, par), `${facts.end < par ? 'faster' : 'slower'} than par`),
       inOne),
     make('p', { class: 'small' }, `Par is ${parText(facts.par)}.`),
     ...(facts.golden ? [make('p', { class: 'golden' }, make('span', { class: 'balls' }, ballPicture({ kind: 'gold', colour: 0 })), duel(facts.golden, facts.end))] : []),

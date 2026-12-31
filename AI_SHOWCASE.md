@@ -196,6 +196,8 @@ Then the second agent looked at the name above the ball with a stricter test, in
 
 **Finding these mistakes had needed the bigger models. Repairing them had not: a rule in one sentence and a test that fails were enough. But whether a test is green, only the test can say.**
 
+One more thing we took from Junie: it had thought of people who do not do what we expect. So the second agent let three visitors play, one who only taps, one who stops after four holes, and one who finishes, and checked the numbers on all screens by hand. Three more things were wrong. The first one stands in [two pictures of this story](#the-report-that-we-did-not-accept): 42.7 s, a par of 55.8 s, and "13.2 s faster than par". Do the sum: it is 13.1. **One card in four had this mistake, in plain sight, and nobody had seen it.** It is repaired now. We left the pictures as they were.
+
 ## Who did what
 
 We used two agents, and we want to be clear about it. Junie made the project skeleton in WebStorm and, as Junie CLI, the physics, the repair of hole 5, the repairs of the end card, and some small ones. It also found three mistakes that nobody had seen. A second AI agent made the rest and gave Junie CLI its jobs, and the idea came from it, too. A person chose the idea, made the decisions, and tried the game with friends. The [work log](docs/log.md) has every step.

@@ -161,7 +161,7 @@ export class Board {
     fillTimes(this.#times, times, 10, null, 13);
     write(this.#par, `Par ${parText(par)}`);
     const last = times.find(({ name, robot }) => name === this.#visitor && !robot);
-    write(this.#lastText, last ? `Last player: ${last.name}, ${nth(last.place)} of ${times.length}, ${seconds(last.end)} s` : '');
+    write(this.#lastText, last ? `Last player: ${last.name}, ${nth(last.place)} of ${day.sample ? times.length : visitors}, ${seconds(last.end)} s` : '');
   }
 
   #showNow(): void {

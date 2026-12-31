@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, expect, test, type Page } from '@playwright/test';
-import { expectSamePlayback, fastRaces, FROM_DISK, listenForErrors, open, savedDay } from './helpers.ts';
+import { expectSamePlayback, fastRaces, FROM_DISK, letTimeRunOut, listenForErrors, open, savedDay } from './helpers.ts';
 
 /** The staff panel opens the way the staff opens it: by holding S. */
 async function openStaff(page: Page): Promise<void> {
@@ -96,6 +96,25 @@ test('a new day asks first, keeps the old one, and a day file brings the same da
   expect(errors).toEqual([]);
 });
 
+test('before a new day, the panel counts the balls on the course: only players who finished have one', async ({ page }) => {
+  await open(page, FROM_DISK);
+  const ask = async () => {
+    await page.evaluate(() => (window as any).parInTheSky.game.toTitle());
+    await openStaff(page);
+    await page.getByRole('button', { name: 'New day' }).click();
+    const question = await page.locator('.staff .ask p').textContent();
+    await page.getByRole('button', { name: 'Close' }).click();
+    return question;
+  };
+  await letTimeRunOut(page);
+  expect(await ask()).toBe('Really? The course starts again.');
+  await fastRaces(page, 0, 1);
+  expect(await ask()).toBe('Really? The ball of 1 player leaves the course.');
+  await fastRaces(page, 1, 2);
+  expect(await ask()).toBe('Really? The balls of 3 players leave the course.');
+  expect((await savedDay(page))!.races).toHaveLength(4);
+});
+
 test('the golden ball: recorded by the staff, raced by everybody, and the card says who won', async ({ page }) => {
   await open(page, FROM_DISK);
   await openStaff(page);
@@ -137,6 +156,17 @@ test('whoever is right in the middle of the day has made par', async ({ page }) 
   await fastRaces(page, middle, 1);
   await expect(page.locator('.numbers')).toContainText('Par!right in the middle');
   await expect(page.locator('.card')).toContainText("today's middle time");
+});
+
+test('the numbers on the end card add up: your time, par, and the time between them', async ({ page }) => {
+  await open(page, FROM_DISK);
+  // Four races against the par of the robots, then two against the middle time of the day.
+  for (const robot of [40, 3, 17, 52, 9, 33]) {
+    await fastRaces(page, robot, 1);
+    const [mine, apart] = (await page.locator('.numbers b').allTextContents()).map((text) => Number.parseFloat(text)) as [number, number];
+    const par = Number.parseFloat((await page.locator('.card').getByText('Par is').textContent())!.slice('Par is '.length));
+    expect([robot, mine, par, apart.toFixed(1)]).toEqual([robot, mine, par, Math.abs(mine - par).toFixed(1)]);
+  }
 });
 
 test('the card, the list and the saved day agree on every place, also when two times are equal', async ({ page }) => {

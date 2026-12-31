@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PRO } from '../src/robots/golfer.ts';
-import { fastRaces, FROM_DISK, listenForErrors, open } from './helpers.ts';
+import { fastRaces, FROM_DISK, letTimeRunOut, listenForErrors, open } from './helpers.ts';
 import { Hand } from './player.ts';
 
 const boardBall = (board: Page) => board.evaluate(() => {
@@ -48,6 +48,18 @@ for (const [name, address] of [['two windows of a file on disk', FROM_DISK], ['t
     expect([errors, boardErrors]).toEqual([[], []]);
   });
 }
+
+test('somebody whose time runs out counts as a player, too, and all screens say the same number', async ({ page, context }) => {
+  await open(page, FROM_DISK);
+  const [board] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Second screen' }).click()]);
+  await letTimeRunOut(page);
+  await expect(page.locator('.card h1')).toHaveText("Time's up on hole 6");
+  await fastRaces(page, 0, 1);
+  await expect(page.locator('.side .note')).toContainText('2 players so far.');
+  await expect(board.locator('.people')).toHaveText('2 players today');
+  await expect(page.locator('.card')).toContainText("Among today's 2 players you are 1st.");
+  await expect(board.locator('.last')).toContainText(', 1st of 2, ');
+});
 
 test('the second screen gives the last player the place that the list shows', async ({ page, context }) => {
   await open(page, FROM_DISK);

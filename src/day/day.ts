@@ -78,6 +78,7 @@ export class DayBook {
     return this.#day.races.filter((race) => race.end > 0 && race.course === this.#course);
   }
 
+  /** Everybody who played today, also those whose two minutes ran out. */
   get visitors(): number {
     return this.#day.races.length;
   }

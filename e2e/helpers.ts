@@ -35,6 +35,17 @@ export function expectSamePlayback(race: SavedRace): void {
   expect(playBack(unpack(race.flicks), COURSE).end).toBe(race.end);
 }
 
+/** Somebody starts a race, never swipes, and the two minutes run out. */
+export const letTimeRunOut = (page: Page): Promise<void> => page.evaluate(() => {
+  const { game } = (window as any).parInTheSky;
+  if (game.phase !== 'title') game.toTitle();
+  game.start();
+  while (game.phase !== 'end') {
+    game.touched();
+    game.advance(1 / 60);
+  }
+});
+
 /**
  * Runs whole races through the page as fast as the computer can, with the flicks of recorded robots:
  * title, countdown, race, end card, title. Everything but the hand on the ball is the real page.

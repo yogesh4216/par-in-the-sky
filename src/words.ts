@@ -7,8 +7,8 @@ export function nth(n: number): string {
 /** Race ticks as seconds with one digit: "52.3". */
 export const seconds = (ticks: number): string => (ticks / 120).toFixed(1);
 
-/** The time between two balls: "0.3 s". A gap that would read "0.0 s" gets words. */
-export const gap = (ticks: number): string => (seconds(Math.abs(ticks)) === '0.0' ? 'less than 0.1 s' : `${seconds(Math.abs(ticks))} s`);
+/** The time between two balls, "0.3 s", worked out from the two times that people read. So the numbers on a card add up. A gap that would read "0.0 s" gets words. */
+export const gap = (one: number, other: number): string => (seconds(one) === seconds(other) ? 'less than 0.1 s' : `${Math.abs(Number(seconds(one)) - Number(seconds(other))).toFixed(1)} s`);
 
 /** What par is right now. */
 export const parText = (par: { readonly ticks: number; readonly byRobots: boolean }): string => `${seconds(par.ticks)} s, ${par.byRobots ? 'the middle time of the robots' : "today's middle time"}`;

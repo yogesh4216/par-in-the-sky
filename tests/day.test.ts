@@ -126,7 +126,18 @@ describe('a day file', () => {
 
 describe('words', () => {
   it('never call a difference 0.0 seconds', () => {
-    expect([1, 5, 6, 36, -36, -1].map(gap)).toEqual(['less than 0.1 s', 'less than 0.1 s', '0.1 s', '0.3 s', '0.3 s', 'less than 0.1 s']);
+    expect([6000, 6001, 5999, 6012, 6036, 5964].map((end) => gap(6000, end))).toEqual(['less than 0.1 s', 'less than 0.1 s', 'less than 0.1 s', '0.1 s', '0.3 s', '0.3 s']);
+  });
+
+  it('name a difference that fits the two times beside it', () => {
+    const tenths = (text: string) => Math.round(10 * Number.parseFloat(text));
+    const wrong: string[] = [];
+    for (let mine = 6000; mine < 6120; mine++) {
+      for (let par = 7000; par < 7120; par++) {
+        if (tenths(gap(mine, par)) !== tenths(seconds(par)) - tenths(seconds(mine))) wrong.push(`${seconds(mine)} s and ${seconds(par)} s: ${gap(mine, par)}`);
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 
   it('counts places the English way', () => {

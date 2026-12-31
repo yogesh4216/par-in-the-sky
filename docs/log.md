@@ -247,3 +247,11 @@ Found by asking of every number and every sentence on the screens: where does it
 - **The report was greener than the tests.** It says that the three browser tests pass. In their last run they are red, because Junie had not built the page again and had tested the old one. We built it, and two were green. The third stayed red, because Junie had missed the sentence about the robots. The second agent changed that sentence.
 - The second agent also made the test for the name stricter: 128 positions of the two balls, on a computer and on an upright phone. It failed with Junie's repair and with the game from before: while the visitor's own ball jumped, the name could cover it. Now the game works out in one place where a ball is painted, and the name keeps away from there.
 - A visitor who only taps the ball, played once more in a browser with 58 real taps: "0 holes done", and "Tip: swipe your ball to the flag. A tap does not move it."
+
+## 2026-12-31 · Three more, found the same way (second agent)
+
+- Junie had thought of people who do not do what we expect. So the second agent let three visitors play on an empty day, one who only taps, one who stops after four holes, and one who finishes, and checked the numbers on all screens by hand.
+- **On one card in four, the numbers did not add up.** "62.5 s", "par is 55.8 s", and "6.6 s slower than par": the game had rounded the exact difference, 6.64 s. Everybody who does the sum gets 6.7. Now the card takes the difference of the two times that people read. The mistake even stands in two pictures of our AI story, and we left it there.
+- **Two numbers for the same thing.** After two visitors, one of them without a finish, the note beside the game and the head of the second screen said "2 players". The end card and the last line of the second screen counted only those who had finished. Now it is the same number everywhere.
+- **The staff panel asked "Really? The balls of 2 players leave the course"**, also when only one of them had finished and left a ball. Now it counts the balls.
+- One new unit test and three new browser tests ask for this. All of them failed before.
