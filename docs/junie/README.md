@@ -9,8 +9,10 @@ Junie CLI keeps a record of every session: what it read, which tool it called, e
 | [3. Look for bugs](3-look-for-bugs.md) | Eight green tests and "no bug". We did not accept that. | 17 minutes |
 | [4. Seven failing tests](4-seven-failing-tests.md) | Two right repairs, both taken back at the end. We kept them. | 32 minutes |
 | [5. The same seven tests again](5-seven-failing-tests-again.md) | Same prompt, same code, bigger models: all seven green. The repair of the tip is in the game. | 32 minutes |
+| [6. Look for bugs again](6-look-for-bugs-again.md) | The question of job 3 once more, with a better skill and bigger models. Three mistakes that nobody had seen, each with a test that fails. | 82 minutes |
+| [7. Repair what it found](7-repair-what-it-found.md) | A repair that is in the game now. One of four rules was missed, and the report was greener than the tests. | 18 minutes |
 
-Junie CLI ran with free models. In jobs 1, 2 and 5, bigger ones did most of the work. In jobs 3 and 4 the smallest one worked almost alone, because the others had used up their calls for the day. A second try at job 3 was stopped after 21 minutes without a result. The [work log](../log.md) says more about it.
+Junie CLI ran with free models. In jobs 1, 2, 5 and 6, bigger ones did most of the work. In jobs 3 and 4 the smallest one worked almost alone, because the others had used up their calls for the day. In job 7, bigger ones read most of the code, and two small ones wrote the repair. One more try at job 3, with the better skill but the smallest model, was stopped after 21 minutes without a result. The [work log](../log.md) says more about it.
 
 Junie's first job, the project skeleton, ran inside WebStorm on December 24, so there is no file here. Junie's own notes about it are the first two entries of the [work log](../log.md).
 

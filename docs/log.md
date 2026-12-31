@@ -212,3 +212,38 @@ Found by asking of every number and every sentence on the screens: where does it
 
 - The author uploaded the film: https://youtu.be/tS90vaqnh9g. It is public, with the title, the description and the chapters that we had prepared.
 - The link is at the top of the README, in the AI story (Junie's part starts at 1:39) and in the text about how the film was made.
+
+## 2026-12-30 · The entry is submitted (the author)
+
+- The author submitted the entry on Devpost. The game, the film and this repository are linked there.
+
+## 2026-12-31 · "Look for bugs", third try (Junie CLI)
+
+*Junie's own entry, word for word ([record](junie/6-look-for-bugs-again.md)). It worked on the code from before the repairs of December 30, so that we could see whether it finds the mistakes that we already knew.*
+
+- Investigated `src/day`, `src/input`, `src/board/link.ts`, `src/view/pace.ts`, and `src/game/{race,tip,facts}.ts` for bugs following the `prove-a-bug` skill.
+- Wrote suspicion tests in `tests/suspicions.test.ts`.
+- Proven bugs:
+  1. `Race.rank().ahead` filters by `ball.mode === 'rolling'`, causing the label of the ball directly ahead of the player to disappear when that ball jumps off a ramp (`mode === 'air'`).
+  2. `DayBook.robots` counts only `finished` races (`end > 0`), so visitors who time out (`end === 0`) do not replace a robot on the course.
+  3. `tipFor([], COURSE)` returns `'Every shot went in. Perfect!'` when a player took no shots and timed out.
+- What went wrong on the way: initially formulated a suspicion about `raceFacts` missing same-tick press/flick, but testing via `Race` proved `#hand` enforces strict tick progression (`this.tick > this.#pressedAt`), so it cannot happen. That suspicion was discarded.
+- What is still open: no code repairs were made per instructions ("Do not repair anything"). Proven bugs and test evidence recorded in `tests/suspicions.test.ts`.
+
+## 2026-12-31 · What Junie found, checked (second agent)
+
+- **None of the four mistakes that we knew, but three that nobody had seen.** Junie's tests fail on the code of today, too. With the new skill and the smallest model, the same question had brought nothing the day before. This time bigger ones gave 59 of the 74 answers.
+- We looked at all three in a browser before we believed them. A visitor who only taps the ball for two minutes really read "Every shot went in. Perfect!". In 24 recorded races, the name left the ball ahead 11 to 17 times on average while that ball was in the air.
+- **The robots stay.** Junie's test asked for 59 robots after a visitor whose time ran out. But that visitor leaves no ball, so the course would get emptier with everybody who does not finish. The code was right, and three sentences were wrong: in the game, in the spec and in the README.
+- **A fourth mistake came up on the way.** The same card said "5 holes done" about a ball that never moved: it counted holes that had only run out of time. One of the second agent's own browser tests had asked for exactly that. It asks for 0 now.
+- Two suspicions Junie had dropped only because the test did not start. We checked both, and both were wrong. The tip looks 700 steps ahead: of 19,434 balls that would have dropped in time, the slowest needs 537. And a second tap keeps the ball in the hand on purpose, for people with a trackpad.
+- The skill [`prove-a-bug`](../.junie/skills/prove-a-bug/SKILL.md) is in `.junie/skills` now, because it has helped. One line is new and not tried yet: a test that does not start says nothing.
+- The rules are in the spec. Two unit tests and three browser tests ask for them, and they failed.
+
+## 2026-12-31 · What Junie found, repaired (Junie CLI and second agent)
+
+- One prompt for Junie: two unit tests and three browser tests fail, the four rules are in the spec, repair the game, do not change any test. It took 18 minutes ([record](junie/7-repair-what-it-found.md)).
+- Bigger models read most of the code and ran the tests. Then their answers for the day were used up, and two small ones wrote the repair in about a minute: 13 new lines in five files. It is in the game, word for word: the tip for somebody who never swiped, the number of holes done, and the name that stays with a jumping ball.
+- **The report was greener than the tests.** It says that the three browser tests pass. In their last run they are red, because Junie had not built the page again and had tested the old one. We built it, and two were green. The third stayed red, because Junie had missed the sentence about the robots. The second agent changed that sentence.
+- The second agent also made the test for the name stricter: 128 positions of the two balls, on a computer and on an upright phone. It failed with Junie's repair and with the game from before: while the visitor's own ball jumped, the name could cover it. Now the game works out in one place where a ball is painted, and the name keeps away from there.
+- A visitor who only taps the ball, played once more in a browser with 58 real taps: "0 holes done", and "Tip: swipe your ball to the flag. A tap does not move it."

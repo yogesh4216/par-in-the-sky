@@ -15,7 +15,7 @@ Made for the Cloud9 × JetBrains hackathon "Sky's the Limit", category 3, Event 
 1. **Play.** Swipe the ball to the flag. That starts the race, and it is the whole lesson: every shot works like this.
 2. **Open the second screen.** Press "Second screen" beside the game (you need a wide window), switch your network off and race once more. Both windows go on, because they talk to each other directly.
 3. **Race yourself.** In that second race your first ball is on the course, too. It is the only plain one: robots have a dark visor with two bright eyes.
-4. **See how a day begins.** Add [`?booth`](https://yogesh4216.github.io/par-in-the-sky/?booth) to the address. The course starts with 60 grey robots, and every visitor replaces one.
+4. **See how a day begins.** Add [`?booth`](https://yogesh4216.github.io/par-in-the-sky/?booth) to the address. The course starts with 60 grey robots, and every visitor who finishes replaces one.
 5. **Check the promise.** Open [`?selftest`](https://yogesh4216.github.io/par-in-the-sky/?selftest). Your browser plays recorded races again and says whether each of them ends in the same 1/120 of a second.
 
 No mouse? Enter starts, the arrow keys aim, and the space bar builds up power.
@@ -55,7 +55,8 @@ The rules ask for at least one JetBrains tool. We used Junie, the coding agent f
 | Idea | proposed by an AI agent, chosen by the author after two others were dropped |
 | Project skeleton, build into one file, first GitHub workflow | Junie in WebStorm |
 | Physics and recordings: [`src/sim`](src/sim) | Junie CLI |
-| Repair of hole 5, with a test tool of its own, repair of the tip on the end card, and two small repairs | Junie CLI |
+| Repair of hole 5, with a test tool of its own, repairs of the end card, and some small ones | Junie CLI |
+| Three mistakes that nobody had seen, each proven by a test that fails | found by Junie CLI |
 | All other code, the texts and the film | a second AI agent |
 | Direction, decisions, playtests with friends | the author |
 

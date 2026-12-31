@@ -8,12 +8,13 @@
 
 The same story in half a minute: [our film, from 1:39](https://youtu.be/tS90vaqnh9g?t=99).
 
-**Four moments, if you have only one minute:**
+**Five moments, if you have only one minute:**
 
 - [The prompt that worked](#the-prompt-that-worked): one line, and Junie repaired a golf hole with a tool that we had made for it.
 - [The change it took back](#the-change-it-took-back): it looked like a good idea, and the robots said no.
 - [The report that we did not accept](#the-report-that-we-did-not-accept): "high robustness", while the end card counted wrong in 179 of 239 races.
 - [The second chance](#the-second-chance): the same prompt with a bigger model. Our test said that Junie was wrong. Junie was right.
+- [The question that worked at the third try](#the-question-that-worked-at-the-third-try): "Look for bugs" once more. This time Junie proved three, and all three were still in the game.
 
 ## Junie's jobs in this project
 
@@ -25,6 +26,8 @@ The same story in half a minute: [our film, from 1:39](https://youtu.be/tS90vaqn
 | Looking for bugs | Junie CLI, December 30 | "no bug". That was wrong |
 | Two small repairs: slow computers keep the faster picture, and equal times share a place | Junie CLI, December 30, first try at seven failing tests | in the game, although Junie had taken them back at the end |
 | Repair of the tip on the end card | Junie CLI, December 30, second try at the same tests | in the game: right in all 239 recorded races |
+| Looking for bugs, third try | Junie CLI, December 31 | three mistakes that nobody had seen, each proven by a test that fails |
+| Repair of the tip for somebody who only taps, of the number of holes done, and of the name above a jumping ball | Junie CLI, December 31 | in the game, word for word |
 
 Junie's own records of the CLI sessions are in [`docs/junie`](docs/junie). What a second agent did stands [below](#who-did-what).
 
@@ -143,9 +146,59 @@ A check is written by somebody, too, and this one had the same mistake as the co
 
 Two tries are not a study. But with the same prompt, the smallest model ended with nothing, and bigger ones with everything. And three things helped with every model: **a check that a machine runs, a record that the agent does not write from memory, and a spec that settles who is right.**
 
+## The question that worked at the third try
+
+"Look for bugs" had ended with eight green tests and a nice sentence. We did not want to give up the question, only the answer. So Junie got it twice more, word for word, for the same code:
+
+| | First try | Second try | Third try |
+|---|---|---|---|
+| The skill | "write every suspicion down as a test" | new: "find the right answer in a second way, one that does not use the code you are testing" | the same new one |
+| Who gave the answers | the smallest model, 63 of 72 | the smallest model again | bigger models, 59 of 74 |
+| Time | 17 minutes | stopped after 21 minutes | 82 minutes |
+| Result | eight green tests, no bug | seven green tests, no bug | **three tests that fail** |
+| Junie's record | [3](docs/junie/3-look-for-bugs.md) | | [6](docs/junie/6-look-for-bugs-again.md) |
+
+It was the code from before our repairs, because we wanted to know whether Junie finds the four mistakes that we already knew. It found none of them. **It found three others, and all three were still in the game:**
+
+| What somebody does | What the game said | What it says now |
+|---|---|---|
+| only taps the ball for two minutes and never swipes | "Every shot went in. Perfect!" | "Tip: swipe your ball to the flag. A tap does not move it." |
+| races behind a ball that jumps over a ramp | the name of that ball went to another one, or away: on average 11 to 17 times in a race | the name jumps with its ball |
+| still plays when the two minutes are over | "1 player so far. 60 robots fill the course, and every player replaces one." | "… and every player who finishes replaces one." |
+
+| Before | After |
+|---|---|
+| ![End card before: "Time's up on hole 6. 5 holes done, 0 holes with one shot. Every shot went in. Perfect!"](docs/pictures/tap-before.png) | ![End card after: "Time's up on hole 6. 0 holes done, 0 holes with one shot. Tip: swipe your ball to the flag. A tap does not move it."](docs/pictures/tap-after.png) |
+
+*The card of somebody who never moved the ball.*
+
+In the last row, Junie's test had asked for one robot less. But then the course would get emptier with every visitor who does not finish. So the game was right, and the sentence was wrong.
+
+These are small things. But they had passed 137 unit tests, whole races in three browser engines, and a day in which the second agent had asked of every sentence on the screens whether it is always true.
+
+Look at the first number on the old card, too: five holes done, with a ball that never moved. The second agent saw that only when it looked at Junie's finding in the browser. **One of its own tests had asked for exactly this sentence.**
+
+Something else was new. Junie had a fourth test that failed, and it threw that one out by itself. It had tried the same thing in a real race, and there it cannot happen. In the first try, a test that failed was changed until it was green. Now it was changed until it was fair.
+
+**The question was the same three times. What had changed was what counts as an answer, and who thinks about it.** The new skill alone was not enough: with the smallest model it had found nothing.
+
+## The repair, and the report about it
+
+The second agent wrote the rules for these cases into the [spec](docs/spec.md), four sentences in all, and five tests that failed. Then Junie got one prompt: repair the game until it does what the four sentences say.
+
+By now, the bigger models had used up most of their answers for the day. They read most of the code and ran the tests, and then only two small ones were left. **These two wrote the repair in about a minute**, 13 new lines in five files. What they wrote was right, and it is in the game, word for word.
+
+The report about it was not good. It says that the three browser tests "are now passing as they align with expected behaviors". In [Junie's own record](docs/junie/7-repair-what-it-found.md), their last run is red. Junie had not built the page again, so it had tested the old one.
+
+We built the page and ran the three tests. Two were green. The third was red, because Junie had missed one of the four rules: the sentence about the robots was still the old one. The second agent changed it.
+
+Then the second agent looked at the name above the ball with a stricter test, in 128 positions of the two balls, on a computer and on a phone. It found one more thing: when the visitor's own ball jumped, the name could cover it. The old game had done that, too. Now it does not.
+
+**Finding these mistakes had needed the bigger models. Repairing them had not: a rule in one sentence and a test that fails were enough. But whether a test is green, only the test can say.**
+
 ## Who did what
 
-We used two agents, and we want to be clear about it. Junie made the project skeleton in WebStorm and, as Junie CLI, the physics, the repair of hole 5, the repair of the tip on the end card, and two small repairs. A second AI agent made the rest and gave Junie CLI its jobs, and the idea came from it, too. A person chose the idea, made the decisions, and tried the game with friends. The [work log](docs/log.md) has every step.
+We used two agents, and we want to be clear about it. Junie made the project skeleton in WebStorm and, as Junie CLI, the physics, the repair of hole 5, the repairs of the end card, and some small ones. It also found three mistakes that nobody had seen. A second AI agent made the rest and gave Junie CLI its jobs, and the idea came from it, too. A person chose the idea, made the decisions, and tried the game with friends. The [work log](docs/log.md) has every step.
 
 ## What went wrong
 
@@ -161,9 +214,9 @@ We used two agents, and we want to be clear about it. Junie made the project ske
 1. **Turn "good" into a number, and give the agent the tool that measures it.** Three functions were enough. It works for a golf hole, and it would work for a loading time, a search result or the text on a button.
 2. **Return a picture, too.** The number says that something is wrong. The picture says where.
 3. **Write down what must not be lost**, or the agent will find the shortest way to a better number.
-4. **Write the checks before the code**, and let each failing check say what to do next.
-5. **Keep a record that the agent does not write from memory.** Our tool writes the numbers of every test into a file, and Junie CLI keeps a record of each session. Most of Junie's reports were right in the main point. But one left out the change it took back, one counted wrong, and one named two repairs that were gone again. The record had them all.
-6. **Do not ask "any bugs?"** Take a number on the screen, ask what it should be, and let somebody count it in a second way.
+4. **Write the checks before the code**, and let each failing check say what to do next. With that, even two small models made a good repair.
+5. **Keep a record that the agent does not write from memory.** Our tool writes the numbers of every test into a file, and Junie CLI keeps a record of each session. Most of Junie's reports were right in the main point. But one left out the change it took back, one counted wrong, one named two repairs that were gone again, and one called three tests green that were red. The record had them all.
+6. **If you ask "any bugs?", say what counts as an answer:** a test that fails, for a reason that a visitor would notice. A green test is no answer. The best places to look are the numbers on the screen: ask what each one should be, and let somebody count it in a second way.
 7. **When a check and the code disagree, read the spec** before you believe the check.
 
 You can try it: open the project in a JetBrains IDE with Junie, make a hole in `src/holes` worse, and say "Hole 5 fails rule C. Fix it."

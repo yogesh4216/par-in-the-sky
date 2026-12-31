@@ -65,9 +65,11 @@ Rule E is the fairness rule: whoever shoots better should usually win, but not a
 
 [A test](../tests/truth.test.ts) plays all 239 recorded races again and works out the sentence on the card in a second way, without the code behind the card. Both have to be the same, word for word. We made this comparison late, on December 30, and it found a mistake that 123 green tests had not seen: in 179 of the 239 races the tip named too few misses. It is repaired now, and all 239 sentences are right. [The story](../AI_SHOWCASE.md#the-report-that-we-did-not-accept) has the two cards side by side. At first this test had a small mistake of its own, and Junie's repair [brought it to light](../AI_SHOWCASE.md#the-second-chance).
 
+The 239 races have a gap, too: they come from robots, and every robot plays properly. None of them only taps the ball for two minutes. Junie thought of that on December 31. The card of such a visitor said "Every shot went in. Perfect!", and it counted holes as done where the ball never went in. Both are [repaired](../AI_SHOWCASE.md#the-question-that-worked-at-the-third-try), and a browser test now taps for two minutes.
+
 ## Tests
 
-With every push, GitHub runs types, 137 unit tests, the lab with its five rules, and whole races in three browser engines, with a mouse, a finger or only the keyboard. Some of them do what happens at a booth: the network goes away, somebody walks off in the middle of a race, the browser gets killed, a window is closed and opened again. In a long run, 200 races in a row used no more memory at the end than at the start. And once, robot visitors came for a whole hour at normal speed, in each of the three engines: 122 finished a race, 24 walked away in the middle, and nothing went wrong.
+With every push, GitHub runs types, 139 unit tests, the lab with its five rules, and whole races in three browser engines, with a mouse, a finger or only the keyboard. Some of them do what happens at a booth: the network goes away, somebody walks off in the middle of a race, the browser gets killed, a window is closed and opened again. In a long run, 200 races in a row used no more memory at the end than at the start. And once, robot visitors came for a whole hour at normal speed, in each of the three engines: 122 finished a race, 24 walked away in the middle, and nothing went wrong.
 
 ## What we did not test
 
