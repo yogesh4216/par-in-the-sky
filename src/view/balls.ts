@@ -92,14 +92,16 @@ export function paintSprites(radius: number, density: number, mine = radius * 1.
   };
 }
 
+/** How far above its place a jumping ball is painted. */
+export const lift = (ball: Ball, frame: Frame): number => (ball.mode === 'air' ? ball.z * frame.scale * 0.62 : 0);
+
 /** Draws a ball with its shadow. Jumping balls rise and grow, falling balls shrink and fade. */
 export function drawBall(pen: CanvasRenderingContext2D, ball: Ball, sprite: Sprite, frame: Frame): void {
   const x = frame.x(ball.x, ball.y);
   const y = frame.y(ball.x, ball.y);
   let size = 1;
-  let up = 0;
+  let up = lift(ball, frame);
   if (ball.mode === 'air') {
-    up = ball.z * frame.scale * 0.62;
     size = 1 + ball.z / 420;
   } else if (ball.mode === 'falling') {
     const left = ball.timer / 66;

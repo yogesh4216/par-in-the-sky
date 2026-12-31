@@ -133,52 +133,68 @@ test('somebody who only taps the ball for two minutes is told to swipe', async (
   await expect(page.locator('.side .note')).toHaveText('1 player so far. 60 robots fill the course, and every player who finishes replaces one.');
 });
 
-test('the name stays above the ball ahead, also while that ball jumps', async ({ page }) => {
+for (const [screen, width, height] of [['a computer', 1280, 760], ['a phone, where the course goes up', 390, 844]] as const) test(`on ${screen}, the name of the ball ahead is always above that ball, and never covers the ball of the visitor`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
   await open(page, FROM_DISK);
   const seen = await page.evaluate(() => {
     const { game } = (window as any).parInTheSky;
     game.start();
     while (game.phase !== 'race') game.advance(1 / 60);
-    // Everybody waits on hole 3 from now on. The visitor has shot once and lies behind one single ball.
+    // Everybody waits on hole 3 from now on. The visitor has shot once and is behind one single ball.
     const { race, stage } = game;
     race.advance = () => {};
     race.shots = 1;
     stage.jumpTo(2);
     for (const { playback } of race.runners) playback.ball.hole = 0;
-    const [ahead] = race.runners;
-    Object.assign(race.me, { hole: 2, x: 130, y: 310 });
-    // Writes down where the page paints the ball and the box behind its name.
+    const ahead = race.runners[0].playback.ball;
+    // Writes down where the page paints the two balls and the box behind the name: left, top, right, bottom.
+    type Box = readonly [number, number, number, number];
     const pen = CanvasRenderingContext2D.prototype as any;
     const { drawImage, roundRect } = pen;
-    const look = (mode: string, z: number) => {
-      Object.assign(ahead.playback.ball, { hole: 2, x: 420, y: 310, mode, z });
-      const [x] = stage.place(ahead.playback.ball);
-      let ball: number | null = null;
-      let name: number | null = null;
+    const look = (row: number, away: number, mine: number, height: number) => {
+      Object.assign(ahead, { hole: 2, x: 420, y: row, mode: height > 0 ? 'air' : 'rolling', z: height });
+      Object.assign(race.me, { hole: 2, x: 420 - away, y: 310, mode: mine > 0 ? 'air' : 'rolling', z: mine });
+      const [aheadX] = stage.place(ahead);
+      const [myX] = stage.place(race.me);
+      const near = (left: number, width: number, x: number) => Math.abs(left + width / 2 - x) < 0.5;
+      let ball: Box | null = null;
+      let own: Box | null = null;
+      let name: Box | null = null;
       pen.drawImage = function (...a: any[]) {
-        if (a.length === 5 && Math.abs(a[1] + a[3] / 2 - x) < 0.5) ball = a[2];
+        const box: Box = [a[1], a[2], a[1] + a[3], a[2] + a[4]];
+        if (a.length === 5 && near(a[1], a[3], aheadX)) ball = box;
+        if (a.length === 5 && near(a[1], a[3], myX)) own = box;
         return drawImage.apply(this, a);
       };
       pen.roundRect = function (...a: any[]) {
-        if (Math.abs(a[0] + a[2] / 2 - x) < 0.5) name = a[1] + a[3];
+        if (near(a[0], a[2], aheadX)) name = [a[0], a[1], a[0] + a[2], a[1] + a[3]];
         return roundRect.apply(this, a);
       };
-      // The name is looked up only in every fourth picture.
+      // The page looks for the ball ahead only in every fourth picture.
       for (let i = 0; i < 8; i++) {
+        name = null;
         game.advance(1 / 60);
         game.draw(1);
       }
       Object.assign(pen, { drawImage, roundRect });
-      return { ball, name };
+      return { row, away, mine, height, ball: ball as Box | null, own: own as Box | null, name: name as Box | null };
     };
-    return { rolling: look('rolling', 0), low: look('air', 30), high: look('air', 104) };
+    const heights = [0, 30, 60, 104];
+    return [300, 325].flatMap((row) => [250, 90, 60, 30].flatMap((away) => heights.flatMap((mine) => heights.map((height) => look(row, away, mine, height)))));
   });
-  for (const [when, { ball, name }] of Object.entries(seen)) {
-    expect([when, ball !== null, name !== null]).toEqual([when, true, true]);
-    // The lower edge of the name is above the upper edge of the ball, and not far away.
-    expect([when, name! < ball!, name! > ball! - 20]).toEqual([when, true, true]);
+  for (const { row, away, mine, height, ball, own, name } of seen) {
+    const when = `row ${row}, ${away} behind, own ball ${mine} high, ball ahead ${height} high`;
+    expect([when, ball !== null, own !== null]).toEqual([when, true, true]);
+    if (away === 250) expect([when, name !== null]).toEqual([when, true]);
+    if (!name) continue;
+    // The lower edge of the name is above the upper edge of its ball, and not far away.
+    expect([when, name[3] < ball![1], name[3] > ball![1] - 20]).toEqual([when, true, true]);
+    // The middle of the visitor's ball, half as wide as the whole picture of it, stays free.
+    const [left, top, right, bottom] = own!;
+    const [w, h] = [(right - left) / 4, (bottom - top) / 4];
+    const covered = name[0] < right - w && name[2] > left + w && name[1] < bottom - h && name[3] > top + h;
+    expect([when, covered]).toEqual([when, false]);
   }
-  expect(seen.high.ball).toBeLessThan(seen.rolling.ball! - 20);
 });
 
 test('goes back to the title by itself: 25 seconds without input in a race, 30 on the end card', { tag: '@everywhere' }, async ({ page }) => {

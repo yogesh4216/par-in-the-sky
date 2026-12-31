@@ -35,7 +35,7 @@ export interface RobotRecording {
 
 export const newDay = (began: number, sample: boolean, holes = 9): Day => ({ began, sample, races: [], golden: null, names: 0, left: Array.from({ length: holes }, () => 0) });
 
-/** An empty day starts with this many robots. Every visitor replaces one. */
+/** An empty day starts with this many robots. Every visitor who finishes replaces one. */
 export const FILL_IN = 60;
 /** The course never shows more balls than this. */
 export const MOST_BALLS = 1000;

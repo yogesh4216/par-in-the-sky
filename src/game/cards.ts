@@ -40,6 +40,7 @@ export interface EndFacts {
   /** Race tick of the last cup, or null when the two minutes were over. */
   readonly end: number | null;
   readonly hole: number;
+  /** Holes where the ball went in. */
   readonly holesDone: number;
   readonly place: number;
   readonly of: number;

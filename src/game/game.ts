@@ -365,7 +365,7 @@ export class Game {
     this.#fillSide();
     write(this.#sideNote, day.sample
       ? `Sample day: ${robots.length} robots race in place of visitors.`
-      : robots.length > 0 ? `${count(this.book.visitors, 'player')} so far. ${count(robots.length, 'robot')} fill the course, and every player replaces one.` : `${count(this.book.visitors, 'player')} so far.`);
+      : robots.length > 0 ? `${count(this.book.visitors, 'player')} so far. ${count(robots.length, 'robot')} fill the course, and every player who finishes replaces one.` : `${count(this.book.visitors, 'player')} so far.`);
     this.link.send({ kind: 'day', day, last: this.#lastVisitor });
     this.changed();
   }

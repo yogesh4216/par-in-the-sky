@@ -2,7 +2,7 @@
 
 Origin: a throwaway prototype and this document were made with an AI agent. The code in this repository is new. Junie and a second AI agent wrote it, and `docs/log.md` says who wrote what. Physics rules, hole shapes and reference shots below come from the prototype, because that is the version people tried.
 
-Last change: December 29, after two friends had tried the prototype. Changes since the first version are marked with **New**.
+Last big change: December 29, after two friends had tried the prototype. Changes since the first version are marked with **New**, the later ones with their day.
 
 ## 1. The game
 
@@ -102,7 +102,7 @@ A ball has: hole, x, y, vx, vy, height z, vz, mode (rolling, air, falling, holed
 - An empty day starts with 60 robot balls in grey. Each visitor who finishes replaces one. **New on Dec 31:** a visitor whose two minutes run out leaves no ball. So the robot stays, and the course keeps its 60 balls. The rank says how many are robots: "12th of 60, 41 of them robots".
 - **New:** robots have a dark visor with two bright eyes, people's balls are plain. So nobody has to read anything to tell them apart.
 - **New, sample day:** opened from the web, the page starts with 239 coloured robots that stand in for visitors, so that a judge sees a full day. It says so on the title, in the race, on the end card, in the list and on the second screen. Opened from disk or with `?booth`, a day starts empty.
-- Label the ball directly ahead of the player with its name. **New on Dec 31:** it keeps the label while it jumps, and the label goes up with it. A ball that falls or is in the cup has none.
+- Label the ball directly ahead of the player with its name. **New on Dec 31:** it keeps the label while it jumps, and the label goes up with it. A ball that falls or is in the cup has none. The label never covers the player's own ball, also not while that one jumps.
 - Show up to 1,000 balls.
 
 ## 7. Second screen

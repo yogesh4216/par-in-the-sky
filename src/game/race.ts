@@ -24,7 +24,7 @@ export interface Rank {
   /** All balls in the race, the player included. */
   readonly of: number;
   readonly robots: number;
-  /** The nearest ball in front of the player that lies on the same hole. */
+  /** The nearest ball in front of the player on the same hole, also while it jumps. */
   readonly ahead: Runner | null;
 }
 

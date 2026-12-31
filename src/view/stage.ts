@@ -1,7 +1,7 @@
 import type { Race, Runner } from '../game/race.ts';
 import { cupRadius } from '../sim/step.ts';
 import type { Ball, Course } from '../sim/types.ts';
-import { BALL_RADIUS, drawBall, paintSprites, spriteFor, type Sprites } from './balls.ts';
+import { BALL_RADIUS, drawBall, lift, paintSprites, spriteFor, type Sprites } from './balls.ts';
 import { INK, SUN } from './colours.ts';
 import type { Effects } from './effects.ts';
 import { stageFrame, type Area, type Frame } from './frame.ts';
@@ -215,9 +215,15 @@ export class Stage {
     drawFlag(pen, hole, number + 1, this.frame, seconds);
     const aheadBall = ahead?.playback.ball;
     if (mine && mine.mode !== 'holed' && ahead && aheadBall && aheadBall.hole === number && aheadBall.mode !== 'falling' && aheadBall.mode !== 'holed' && aheadBall.mode !== 'done') {
-      this.#tag(ahead.name, aheadBall, this.place(mine));
+      this.#tag(ahead.name, aheadBall, mine);
     }
     pen.restore();
+  }
+
+  /** Where a ball is painted: at its place, and above it while it jumps. */
+  #painted(ball: Ball): [number, number] {
+    const [x, y] = this.place(ball);
+    return [x, y - lift(ball, this.frame)];
   }
 
   #drawTrail(): void {
@@ -260,11 +266,10 @@ export class Stage {
   }
 
   /** The name of the ball right in front of the player. It stays away while it would cover the player's own ball. */
-  #tag(name: string, ball: Ball, [myX, myY]: readonly [number, number]): void {
+  #tag(name: string, ball: Ball, me: Ball): void {
     const pen = this.#pen;
-    const [x, baseY] = this.place(ball);
-    const up = ball.mode === 'air' ? ball.z * this.frame.scale * 0.62 : 0;
-    const y = baseY - up;
+    const [x, y] = this.#painted(ball);
+    const [myX, myY] = this.#painted(me);
     const size = Math.max(15, 17 * this.frame.scale);
     pen.font = `600 ${size}px ${SMALL}`;
     pen.textAlign = 'center';
