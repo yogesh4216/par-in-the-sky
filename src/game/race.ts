@@ -155,7 +155,7 @@ export class Race {
       const far = this.progress(ball);
       if (far <= mine) continue;
       place++;
-      if (far < nearest && ball.hole === this.me?.hole && ball.mode === 'rolling') {
+      if (far < nearest && ball.hole === this.me?.hole && (ball.mode === 'rolling' || ball.mode === 'air')) {
         nearest = far;
         ahead = runner;
       }

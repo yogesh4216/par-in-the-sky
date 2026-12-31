@@ -40,6 +40,7 @@ export interface EndFacts {
   /** Race tick of the last cup, or null when the two minutes were over. */
   readonly end: number | null;
   readonly hole: number;
+  readonly holesDone: number;
   readonly place: number;
   readonly of: number;
   readonly robots: number;
@@ -65,7 +66,7 @@ export function endCard(facts: EndFacts, buttons: readonly HTMLButtonElement[]):
   const row = make('div', { class: 'buttons' }, ...buttons);
   const inOne = number(String(facts.inOne), facts.inOne === 1 ? 'hole with one shot' : 'holes with one shot');
   if (facts.end === null) {
-    return [make('h1', {}, `Time's up on hole ${facts.hole}`), make('div', { class: 'numbers' }, number(String(facts.hole - 1), facts.hole === 2 ? 'hole done' : 'holes done'), inOne), make('p', { class: 'tip' }, facts.tip), row];
+    return [make('h1', {}, `Time's up on hole ${facts.hole}`), make('div', { class: 'numbers' }, number(String(facts.holesDone), facts.holesDone === 1 ? 'hole done' : 'holes done'), inOne), make('p', { class: 'tip' }, facts.tip), row];
   }
   if (facts.becameGolden) return [make('h1', {}, 'The golden ball is ready'), make('div', { class: 'numbers' }, number(`${seconds(facts.end)} s`, 'to beat from now on'), inOne), row];
 

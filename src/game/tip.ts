@@ -30,6 +30,7 @@ const ADVICE: readonly { readonly say: string; readonly helps: (shot: Shot, cour
 
 /** One sentence about the misses of this race: the one change that would have dropped the most balls. */
 export function tipFor(shots: readonly Shot[], course: Course): string {
+  if (shots.length === 0) return 'Tip: swipe your ball to the flag. A tap does not move it.';
   const misses = shots.filter((shot) => shot.missed);
   if (misses.length === 0) return 'Every shot went in. Perfect!';
 

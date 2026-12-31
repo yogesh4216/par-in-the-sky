@@ -330,7 +330,7 @@ export class Game {
     const again = button('Race again', () => this.start(), 'go');
     const next = button('Next player', () => this.toTitle());
     this.#showCard(endCard({
-      name: this.#name, end: finished ? me.end : null, hole: Math.min(9, me.hole + 1), place, of: rivals.length + 1,
+      name: this.#name, end: finished ? me.end : null, hole: Math.min(9, me.hole + 1), holesDone: facts.holes.filter((h) => !h.movedOn).length, place, of: rivals.length + 1,
       robots: rivals.filter((rival) => rival.kind === 'robot').length,
       peoplePlace: 1 + people.filter((race) => race.end < me.end).length, people: people.length, par: this.book.par,
       inOne: facts.holes.filter((hole) => hole.inOne).length, tip: tipFor(facts.shots, COURSE), golden: becameGolden ? null : this.book.golden, becameGolden,

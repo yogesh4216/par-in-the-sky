@@ -213,7 +213,10 @@ export class Stage {
       }
     }
     drawFlag(pen, hole, number + 1, this.frame, seconds);
-    if (mine && mine.mode !== 'holed' && ahead) this.#tag(ahead.name, this.place(ahead.playback.ball), this.place(mine));
+    const aheadBall = ahead?.playback.ball;
+    if (mine && mine.mode !== 'holed' && ahead && aheadBall && aheadBall.hole === number && aheadBall.mode !== 'falling' && aheadBall.mode !== 'holed' && aheadBall.mode !== 'done') {
+      this.#tag(ahead.name, aheadBall, this.place(mine));
+    }
     pen.restore();
   }
 
@@ -257,8 +260,11 @@ export class Stage {
   }
 
   /** The name of the ball right in front of the player. It stays away while it would cover the player's own ball. */
-  #tag(name: string, [x, y]: readonly [number, number], [myX, myY]: readonly [number, number]): void {
+  #tag(name: string, ball: Ball, [myX, myY]: readonly [number, number]): void {
     const pen = this.#pen;
+    const [x, baseY] = this.place(ball);
+    const up = ball.mode === 'air' ? ball.z * this.frame.scale * 0.62 : 0;
+    const y = baseY - up;
     const size = Math.max(15, 17 * this.frame.scale);
     pen.font = `600 ${size}px ${SMALL}`;
     pen.textAlign = 'center';
