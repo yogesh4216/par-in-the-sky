@@ -104,8 +104,81 @@ test('a ball that is still rolling after two minutes is not in', async ({ page }
   });
   // One second more, and this ball would have been a hole in one.
   await expect(page.locator('.card h1')).toHaveText("Time's up on hole 6");
-  await expect(page.locator('.numbers')).toHaveText('5holes done0holes with one shot');
+  // Nobody touched the ball on the first five holes. They are over, but not done.
+  await expect(page.locator('.numbers')).toHaveText('0holes done0holes with one shot');
   await expect(page.locator('.tip')).toHaveText('You missed only once.');
+});
+
+test('somebody who only taps the ball for two minutes is told to swipe', async ({ page }) => {
+  await open(page, FROM_DISK);
+  const box = (await page.locator('canvas.course').boundingBox())!;
+  await page.evaluate(() => (window as any).parInTheSky.game.start());
+  let taps = 0;
+  while ((await phase(page)) !== 'end') {
+    // Two seconds later. Where does the ball lie now?
+    const ball: [number, number] | null = await page.evaluate(() => {
+      const { game } = (window as any).parInTheSky;
+      for (let i = 0; i < 120; i++) game.advance(1 / 60);
+      return game.phase === 'race' && game.race.me.mode === 'rolling' && !game.stage.sliding ? game.stage.place(game.race.me) : null;
+    });
+    if (!ball) continue;
+    await page.mouse.click(box.x + ball[0], box.y + ball[1]);
+    taps++;
+  }
+  expect(taps).toBeGreaterThan(40);
+  await expect(page.locator('.card h1')).toHaveText("Time's up on hole 6");
+  await expect(page.locator('.numbers')).toHaveText('0holes done0holes with one shot');
+  await expect(page.locator('.tip')).toHaveText('Tip: swipe your ball to the flag. A tap does not move it.');
+  // A visitor without a finished race leaves no ball, so all robots stay. The note has to say that, too.
+  await expect(page.locator('.side .note')).toHaveText('1 player so far. 60 robots fill the course, and every player who finishes replaces one.');
+});
+
+test('the name stays above the ball ahead, also while that ball jumps', async ({ page }) => {
+  await open(page, FROM_DISK);
+  const seen = await page.evaluate(() => {
+    const { game } = (window as any).parInTheSky;
+    game.start();
+    while (game.phase !== 'race') game.advance(1 / 60);
+    // Everybody waits on hole 3 from now on. The visitor has shot once and lies behind one single ball.
+    const { race, stage } = game;
+    race.advance = () => {};
+    race.shots = 1;
+    stage.jumpTo(2);
+    for (const { playback } of race.runners) playback.ball.hole = 0;
+    const [ahead] = race.runners;
+    Object.assign(race.me, { hole: 2, x: 130, y: 310 });
+    // Writes down where the page paints the ball and the box behind its name.
+    const pen = CanvasRenderingContext2D.prototype as any;
+    const { drawImage, roundRect } = pen;
+    const look = (mode: string, z: number) => {
+      Object.assign(ahead.playback.ball, { hole: 2, x: 420, y: 310, mode, z });
+      const [x] = stage.place(ahead.playback.ball);
+      let ball: number | null = null;
+      let name: number | null = null;
+      pen.drawImage = function (...a: any[]) {
+        if (a.length === 5 && Math.abs(a[1] + a[3] / 2 - x) < 0.5) ball = a[2];
+        return drawImage.apply(this, a);
+      };
+      pen.roundRect = function (...a: any[]) {
+        if (Math.abs(a[0] + a[2] / 2 - x) < 0.5) name = a[1] + a[3];
+        return roundRect.apply(this, a);
+      };
+      // The name is looked up only in every fourth picture.
+      for (let i = 0; i < 8; i++) {
+        game.advance(1 / 60);
+        game.draw(1);
+      }
+      Object.assign(pen, { drawImage, roundRect });
+      return { ball, name };
+    };
+    return { rolling: look('rolling', 0), low: look('air', 30), high: look('air', 104) };
+  });
+  for (const [when, { ball, name }] of Object.entries(seen)) {
+    expect([when, ball !== null, name !== null]).toEqual([when, true, true]);
+    // The lower edge of the name is above the upper edge of the ball, and not far away.
+    expect([when, name! < ball!, name! > ball! - 20]).toEqual([when, true, true]);
+  }
+  expect(seen.high.ball).toBeLessThan(seen.rolling.ball! - 20);
 });
 
 test('goes back to the title by itself: 25 seconds without input in a race, 30 on the end card', { tag: '@everywhere' }, async ({ page }) => {

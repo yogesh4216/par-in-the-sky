@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { raceFacts } from '../src/game/facts.ts';
-import { Race, RACE_LIMIT, type Rival } from '../src/game/race.ts';
+import { Race, RACE_LIMIT, type Rival, type Runner } from '../src/game/race.ts';
 import { tipFor, wouldDrop } from '../src/game/tip.ts';
 import { COURSE } from '../src/holes/index.ts';
 import { BEGINNER, learnCourse, robotRace, TYPICAL } from '../src/robots/golfer.ts';
 import { seededRandom } from '../src/robots/random.ts';
 import { playBack } from '../src/sim/record.ts';
-import type { Flick, SimEvent } from '../src/sim/types.ts';
+import type { Flick, Mode, SimEvent } from '../src/sim/types.ts';
 
 const known = learnCourse(COURSE);
 const robots = Array.from({ length: 12 }, (_, i) => robotRace(known, 300 + i, TYPICAL));
@@ -44,6 +44,23 @@ describe('a race', () => {
     while (!race.crowdDone) race.advance();
     const faster = robots.slice(1).filter((robot) => robot.ball.end < robots[0]!.ball.end).length;
     expect(race.rank().place).toBe(1 + faster);
+  });
+
+  it('keeps the name on the ball ahead while that ball jumps', () => {
+    // Found by Junie on December 31. Three balls on hole 3, the one with the ramp: the player, a ball ahead, and one that is further away.
+    const race = new Race(COURSE, [rivals[0]!, rivals[1]!], true);
+    const [near, far] = race.runners as [Runner, Runner];
+    Object.assign(race.me!, { hole: 2, x: 120 });
+    Object.assign(near.playback.ball, { hole: 2, x: 200 });
+    Object.assign(far.playback.ball, { hole: 2, x: 300 });
+    const ahead = (mode: Mode) => {
+      near.playback.ball.mode = mode;
+      return race.rank().ahead!.name;
+    };
+    expect(ahead('rolling')).toBe(near.name);
+    expect(ahead('air')).toBe(near.name);
+    expect(ahead('falling')).toBe(far.name);
+    expect(ahead('holed')).toBe(far.name);
   });
 
   it('is over after two minutes, but not for a ball that is already in the last cup', () => {
@@ -222,6 +239,15 @@ describe('facts and tip', () => {
     expect(holes.map((hole) => hole.movedOn)).toEqual([true, true, true, true, true]);
     expect(shots.map((shot) => [shot.hole, shot.missed, shot.holeEnd])).toEqual([[5, true, RACE_LIMIT]]);
     expect(tipFor(shots, COURSE)).toBe('You missed only once.');
+  });
+
+  it('does not praise somebody who never swiped', () => {
+    // Found by Junie on December 31. Two minutes of tapping: the ball is pressed and put down again, on six holes.
+    const taps: Flick[] = Array.from({ length: 60 }, (_, i) => [i * 240 + 10, i * 240 + 20, 0, -1]);
+    const { shots, holes } = raceFacts(taps, COURSE, RACE_LIMIT);
+    expect(shots).toEqual([]);
+    expect(holes.map((hole) => hole.movedOn)).toEqual([true, true, true, true, true]);
+    expect(tipFor(shots, COURSE)).toBe('Tip: swipe your ball to the flag. A tap does not move it.');
   });
 
   it('claims nothing about misses that no small change would have saved', () => {
