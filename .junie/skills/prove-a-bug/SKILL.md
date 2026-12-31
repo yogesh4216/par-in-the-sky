@@ -12,12 +12,14 @@ A suspicion is not a bug. It becomes one when a test fails because of it. And a 
 3. For each of them, find the right answer in a second way, one that does not use the code you are testing. Play the 239 recorded races again and count what really happened. Compare two places that show the same thing. Work it out by hand for three visitors.
 4. Then think of a booth, not of code style: a visitor who does something odd, a slow computer, a second window that opens late, a day file from another course, a day with 300 players, a clock that jumps.
 5. Write each suspicion down in one sentence: who does what, what should happen, what happens instead.
-6. Write the smallest test that compares the code with your second way, in `tests/suspicions.test.ts`, and run only that file: `npx vitest run tests/suspicions.test.ts`.
+6. Write the smallest test that compares the code with your second way, and run only that file.
+   - What works without a page goes into `tests/suspicions.test.ts`: `npx vitest run tests/suspicions.test.ts`.
+   - What only a page can show goes into `e2e/suspicions.spec.ts`, with the helpers from `e2e/helpers.ts`: `npx vite build && npx playwright test e2e/suspicions.spec.ts --project=chromium --timeout=30000`. The browser opens the last build, so build first.
 7. The test **passes**: the suspicion was wrong. Remove the test, note the suspicion under "not a bug" and say why in one sentence. Never bend a test until it fails.
 8. The test **fails**: check once more that it asks for something that the spec says or that a visitor would expect. If yes, the bug is proven. Keep the test.
-9. The test **does not start**, because of a wrong name or because it needs a browser: that says nothing, neither way. Repair it, or note the suspicion under "not tested".
+9. The test **does not start**, because of a wrong name, or it **runs out of time**, because it waits for something that is not on the page: that says nothing, neither way. Repair it, or note the suspicion under "not tested".
 10. Stop after eight suspicions, or when three bugs are proven.
 
-Do not repair anything, and do not change any file except `tests/suspicions.test.ts` and `docs/log.md`. Somebody else decides what gets repaired.
+Do not repair anything, and do not change any file except these two test files and `docs/log.md`. Somebody else decides what gets repaired.
 
 At the end report two lists, proven bugs and suspicions that were wrong, one sentence each. Every line needs a test that you really ran. Then name what you could not test. Add the same to `docs/log.md`. No proven bug is a good result, too. But eight green tests say nothing about the rest of the code, so do not judge it.
