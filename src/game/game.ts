@@ -43,6 +43,8 @@ export class Game {
   goldenNext: string | null = null;
   /** Something the staff should know, for example that a race could not be saved. */
   trouble: string | null = null;
+  /** The same game is open in a second window. */
+  twice = false;
   /** Called when the day or anything around it has changed. */
   changed: () => void = () => {};
 
@@ -92,8 +94,6 @@ export class Game {
   #shotsAtTee = 0;
   #press: { x: number; y: number } | null = null;
   #lane: Lane | null = null;
-  /** The name of the last visitor who finished. */
-  #lastVisitor: string | null = null;
   readonly #events: SimEvent[] = [];
 
   constructor(root: HTMLElement, book: DayBook, store: DayStore, sound: Sound) {
@@ -326,7 +326,6 @@ export class Game {
     const rivals = race.runners;
     const place = 1 + rivals.filter((rival) => rival.end < me.end).length;
     const people = this.book.finished;
-    if (finished && !becameGolden) this.#lastVisitor = this.#name;
     const again = button('Race again', () => this.start(), 'go');
     const next = button('Next player', () => this.toTitle());
     this.#showCard(endCard({
@@ -366,7 +365,7 @@ export class Game {
     write(this.#sideNote, day.sample
       ? `Sample day: ${robots.length} robots race in place of visitors.`
       : robots.length > 0 ? `${count(this.book.visitors, 'player')} so far. ${count(robots.length, 'robot')} fill the course, and every player who finishes replaces one.` : `${count(this.book.visitors, 'player')} so far.`);
-    this.link.send({ kind: 'day', day, last: this.#lastVisitor });
+    this.link.send({ kind: 'day', day });
     this.changed();
   }
 
@@ -374,7 +373,7 @@ export class Game {
   #fillSide(): void {
     const entries = this.book.list();
     for (let rows = 10; rows >= 2; rows--) {
-      fillTimes(this.#times, entries, rows, this.#lastVisitor);
+      fillTimes(this.#times, entries, rows, this.book.last);
       if (this.#side.scrollHeight <= this.#side.clientHeight) return;
     }
   }
@@ -382,7 +381,6 @@ export class Game {
   /** Another day begins, or a saved one comes back. */
   async changeDay(day: DayBook['day']): Promise<void> {
     this.book.replace(day);
-    this.#lastVisitor = null;
     this.goldenNext = null;
     this.toTitle();
     await this.#store.begin(day);
@@ -406,7 +404,7 @@ export class Game {
     this.root.classList.add('two-screens');
     this.changed();
     if (message.kind === 'here') return;
-    this.link.send({ kind: 'day', day: this.book.day, last: this.#lastVisitor });
+    this.link.send({ kind: 'day', day: this.book.day });
     if (this.phase === 'race' || this.phase === 'count') this.link.send({ kind: 'race', name: this.#name, tick: this.race.tick, acts: this.race.acts });
     if (this.phase === 'film') this.link.send({ kind: 'film' });
   }

@@ -255,3 +255,18 @@ Found by asking of every number and every sentence on the screens: where does it
 - **Two numbers for the same thing.** After two visitors, one of them without a finish, the note beside the game and the head of the second screen said "2 players". The end card and the last line of the second screen counted only those who had finished. Now it is the same number everywhere.
 - **The staff panel asked "Really? The balls of 2 players leave the course"**, also when only one of them had finished and left a ball. Now it counts the balls.
 - One new unit test and three new browser tests ask for this. All of them failed before.
+
+## 2027-01-01 · The screens and the staff panel (second agent)
+
+- Junie gets the same question for the files that it has not searched yet: the cards, the lists, the staff panel and the second screen. While it works, the second agent reads the same files and writes down its own eight suspicions, before Junie has reported anything. Seven of them were true when we tried them in a browser, one was wrong.
+- **A day without a plan.** A new browser test, [`random-day.spec.ts`](../e2e/random-day.spec.ts), lets visitors and staff do 25 things in any order: finish, run out of time, walk away, record or remove a golden ball, begin a new day, load a day file, lose the power, close the second screen. After each of them it compares every number on every screen with a count of its own, like somebody with pencil and paper. Its first version, tried on the game from before the entry above, found all three mistakes of that entry within 20 steps. Today it shows the first two below. The second one was on nobody's list.
+- Repaired, each with a test that failed before:
+  - On a sample day with a golden ball, the card said "60th" and the list beside it 59. The golden ball was missing in the list.
+  - After a power cut, or when a saved day came back, the second screen had forgotten who played last.
+  - The sound, switched off in the staff panel, was still "on" on the button beside the game.
+  - "The game is open in two windows. Close one of them." stayed after one was closed. And the sample day and the booth day warned each other, although they are saved apart.
+  - "The last race could not be saved" stayed when a new day began. And when the browser could not save a loaded day, the panel showed the technical words of the browser.
+  - When the browser blocked the second screen, the sentence about it lay behind the staff panel.
+  - When a race ended while the panel was open, a question in it disappeared, and whoever used the keyboard had to start again at the top.
+  - A golden ball that somebody wanted to record by mistake could not be taken back. And one wrong press removed the golden ball of a guest for good. Now the panel asks first.
+- **Left as it is:** if the holes themselves change in the middle of a day, the players from before still count as players of today, although their times do not race any more. That needs somebody who changes the game during an event.

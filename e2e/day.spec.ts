@@ -2,16 +2,8 @@ import { execSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, expect, test, type Page } from '@playwright/test';
-import { expectSamePlayback, fastRaces, FROM_DISK, letTimeRunOut, listenForErrors, open, savedDay } from './helpers.ts';
-
-/** The staff panel opens the way the staff opens it: by holding S. */
-async function openStaff(page: Page): Promise<void> {
-  await page.keyboard.down('s');
-  await page.waitForTimeout(2300);
-  await page.keyboard.up('s');
-  await expect(page.locator('.staff')).toBeVisible();
-}
+import { chromium, expect, test } from '@playwright/test';
+import { expectSamePlayback, fastRaces, FROM_DISK, letTimeRunOut, listenForErrors, open, openStaff, savedDay } from './helpers.ts';
 
 test('every finished race is stored, and a reload in the middle of a race loses only that race', { tag: '@everywhere' }, async ({ page }) => {
   const errors = listenForErrors(page);

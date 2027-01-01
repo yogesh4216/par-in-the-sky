@@ -10,11 +10,11 @@ export function fillTimes(table: HTMLTableElement, entries: readonly Entry[], ro
     return;
   }
   const shown = entries.slice(0, rows);
-  const own = mine === null ? undefined : entries.find((entry) => entry.name === mine && !entry.robot);
+  const own = mine === null ? undefined : entries.find((entry) => entry.name === mine && entry.kind === 'person');
   if (own && !shown.includes(own)) shown.push(own);
   table.replaceChildren(make('tbody', {}, ...shown.map((entry) => make('tr', { class: entry === own ? 'mine' : undefined },
     make('td', {}, String(entry.place)),
-    make('td', {}, ...(entry.robot ? [ballPicture({ kind: 'robot', colour: -1 }, ball)] : []), entry.name),
+    make('td', {}, ...(entry.kind === 'person' ? [] : [ballPicture({ kind: entry.kind, colour: -1 }, ball)]), entry.name),
     make('td', {}, seconds(entry.end)),
   ))));
 }

@@ -4,6 +4,8 @@ import type { SimEvent } from './sim/types.ts';
 export class Sound {
   #context: AudioContext | null = null;
   on = true;
+  /** Called when somebody switches the sound on or off. */
+  changed: () => void = () => {};
 
   /** Browsers allow sound only after a click or a touch. Call this from one. */
   wake(): void {

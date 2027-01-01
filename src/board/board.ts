@@ -48,7 +48,6 @@ export class Board {
   #knownAt = 0;
   #doneAt = 0;
   #film = false;
-  #visitor: string | null = null;
 
   constructor(root: HTMLElement) {
     this.#root = root;
@@ -92,7 +91,6 @@ export class Board {
     switch (message.kind) {
       case 'day':
         this.#book.replace(message.day);
-        this.#visitor = message.last;
         this.#showDay();
         break;
       case 'race':
@@ -155,12 +153,12 @@ export class Board {
   }
 
   #showDay(): void {
-    const { day, robots, visitors, par } = this.#book;
+    const { day, robots, visitors, par, last: visitor } = this.#book;
     write(this.#people, day.sample ? `Sample day: ${robots.length} robots race in place of visitors` : visitors === 0 ? 'Be the first today!' : `${count(visitors, 'player')} today`);
     const times = this.#book.list();
     fillTimes(this.#times, times, 10, null, 13);
     write(this.#par, `Par ${parText(par)}`);
-    const last = times.find(({ name, robot }) => name === this.#visitor && !robot);
+    const last = times.find(({ name, kind }) => name === visitor && kind === 'person');
     write(this.#lastText, last ? `Last player: ${last.name}, ${nth(last.place)} of ${day.sample ? times.length : visitors}, ${seconds(last.end)} s` : '');
   }
 

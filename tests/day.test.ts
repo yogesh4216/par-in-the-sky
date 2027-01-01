@@ -65,7 +65,7 @@ describe('a day', () => {
     expect(today.par).toEqual({ ticks: 6190, byRobots: true });
     today.add(race(6500));
     expect(today.par).toEqual({ ticks: 7000, byRobots: false });
-    expect(today.list().map((entry) => [entry.place, entry.end, entry.robot])).toEqual([[1, 6000, false], [2, 6500, false], [3, 7000, false], [4, 8000, false], [5, 9000, false]]);
+    expect(today.list().map((entry) => [entry.place, entry.end, entry.kind])).toEqual([[1, 6000, 'person'], [2, 6500, 'person'], [3, 7000, 'person'], [4, 8000, 'person'], [5, 9000, 'person']]);
   });
 
   it('gives equal times the same place, as the end card does', () => {
@@ -77,8 +77,24 @@ describe('a day', () => {
     const today = book(true, [race(5005)]);
     expect(today.rivals()).toHaveLength(240);
     expect(today.rivals()[0]).toMatchObject({ kind: 'robot', colour: 0 });
-    expect(today.list().slice(0, 3).map((entry) => [entry.end, entry.robot])).toEqual([[5000, true], [5005, false], [5010, true]]);
+    expect(today.list().slice(0, 3).map((entry) => [entry.end, entry.kind])).toEqual([[5000, 'robot'], [5005, 'person'], [5010, 'robot']]);
     expect(today.par.byRobots).toBe(true);
+  });
+
+  it('lists every ball of a sample day, also the golden one, so a place in the list is the place on the card', () => {
+    const today = book(true, [race(5005)], race(4990, 'this', 'Guest'));
+    expect(today.list()).toHaveLength(today.rivals().length);
+    expect(today.list().slice(0, 3).map((entry) => [entry.place, entry.end, entry.kind])).toEqual([[1, 4990, 'gold'], [2, 5000, 'robot'], [3, 5005, 'person']]);
+  });
+
+  it('knows its last visitor, also after a power cut', () => {
+    const today = book();
+    expect(today.last).toBe(null);
+    today.add(race(6000, 'this', 'Shiny Seal'));
+    today.add(race(0, 'this', 'Tidy Yak'));
+    today.add(race(5900, 'another', 'Calm Crab'));
+    expect(today.last).toBe('Shiny Seal');
+    expect(new DayBook(readDay(writeDay(today.day)), robots, 'this').last).toBe('Shiny Seal');
   });
 
   it('does not race recordings from another course, but keeps them', () => {

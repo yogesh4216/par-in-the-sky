@@ -30,6 +30,14 @@ export async function open(page: Page, address: string): Promise<void> {
   await page.waitForFunction(() => (window as any).parInTheSky?.game?.phase === 'title');
 }
 
+/** The staff panel opens the way the staff opens it: by holding S. */
+export async function openStaff(page: Page): Promise<void> {
+  await page.keyboard.down('s');
+  await page.waitForTimeout(2300);
+  await page.keyboard.up('s');
+  await expect(page.locator('.staff')).toBeVisible();
+}
+
 /** Plays a stored race again, outside the browser, and expects the same last tick. */
 export function expectSamePlayback(race: SavedRace): void {
   expect(playBack(unpack(race.flicks), COURSE).end).toBe(race.end);

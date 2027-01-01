@@ -67,9 +67,11 @@ Rule E is the fairness rule: whoever shoots better should usually win, but not a
 
 The 239 races have a gap, too: they come from robots, and every robot plays properly. None of them only taps the ball for two minutes. Junie thought of that on December 31. The card of such a visitor said "Every shot went in. Perfect!", and it counted holes as done where the ball never went in. Both are [repaired](../AI_SHOWCASE.md#the-question-that-worked-at-the-third-try), and a browser test now taps for two minutes. After that, we checked the numbers on all screens by hand, with three visitors who behave differently. On one card in four, the time, par and the difference between them did not add up, because the game had rounded each of them alone. Now they always do, and a test tries 14,400 pairs of times.
 
+Since January 1 a test does this check by hand itself. In [a day without a plan](../e2e/random-day.spec.ts), visitors and staff do 25 things in any order, also the unusual ones: the power goes, the golden ball is removed, yesterday comes back. After each of them, the test compares every number on every screen with a count of its own. On its first day it found a mistake that nobody had thought of: after a power cut, the second screen had forgotten who played last. That is repaired.
+
 ## Tests
 
-With every push, GitHub runs types, 140 unit tests, the lab with its five rules, and whole races in three browser engines, with a mouse, a finger or only the keyboard. Some of them do what happens at a booth: the network goes away, somebody walks off in the middle of a race, the browser gets killed, a window is closed and opened again. In a long run, 200 races in a row used no more memory at the end than at the start. And once, robot visitors came for a whole hour at normal speed, in each of the three engines: 122 finished a race, 24 walked away in the middle, and nothing went wrong.
+With every push, GitHub runs types, 142 unit tests, the lab with its five rules, and whole races in three browser engines, with a mouse, a finger or only the keyboard. Some of them do what happens at a booth: the network goes away, somebody walks off in the middle of a race, the browser gets killed, a window is closed and opened again. In a long run, 200 races in a row used no more memory at the end than at the start. And once, robot visitors came for a whole hour at normal speed, in each of the three engines: 122 finished a race, 24 walked away in the middle, and nothing went wrong.
 
 ## What we did not test
 

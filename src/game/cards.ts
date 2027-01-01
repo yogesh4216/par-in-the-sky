@@ -1,6 +1,6 @@
 import { make } from '../dom.ts';
 import { ballPicture } from '../view/balls.ts';
-import { count, gap, nth, parText, seconds } from '../words.ts';
+import { count, gap, nextGolden, nth, parText, seconds } from '../words.ts';
 
 const group = (kind: 'person' | 'robot', colours: readonly number[]) => make('span', { class: 'balls' }, ...colours.map((colour) => ballPicture({ kind, colour })));
 
@@ -23,7 +23,7 @@ export function titleCard(facts: TitleFacts, lane: HTMLElement): Node[] {
     make('h1', {}, 'Par in the Sky'),
     facts.recording === null
       ? make('p', { class: 'goal' }, make('span', {}, 'Get your ball into 9 holes.'), ' ', make('span', {}, 'Be the fastest!'))
-      : make('p', { class: 'goal' }, `The next race becomes the golden ball: ${facts.recording}.`),
+      : make('p', { class: 'goal' }, nextGolden(facts.recording)),
     make('ul', { class: 'legend' }, make('li', {}, make('span', { class: 'balls' }, ballPicture('me')), 'You'), ...others),
     make('p', { class: 'how' }, 'Swipe the ball to the flag to start:'),
     lane,

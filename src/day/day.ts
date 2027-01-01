@@ -46,7 +46,7 @@ export interface Entry {
   readonly place: number;
   readonly name: string;
   readonly end: number;
-  readonly robot: boolean;
+  readonly kind: Rival['kind'];
 }
 
 const colourOf = (n: number) => n % 6;
@@ -81,6 +81,11 @@ export class DayBook {
   /** Everybody who played today, also those whose two minutes ran out. */
   get visitors(): number {
     return this.#day.races.length;
+  }
+
+  /** The name of the last visitor who finished. */
+  get last(): string | null {
+    return this.finished.at(-1)?.name ?? null;
   }
 
   /** The robots that race today: all of them on a sample day, otherwise only as many as the day still needs. */
@@ -139,11 +144,11 @@ export class DayBook {
     return { ticks: [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)] ?? 0, byRobots };
   }
 
-  /** The list of today's times. Robots are in it only on a sample day, where they stand in for visitors. */
+  /** The list of today's times: today's players. A sample day lists every ball of the course, so the place in the list is the place on the card. */
   list(): Entry[] {
-    const people = this.finished.map(({ name, end }) => ({ name, end, robot: false }));
-    const robots = this.#day.sample ? this.#robots.map(({ name, end }) => ({ name, end, robot: true })) : [];
-    const sorted = [...people, ...robots].sort((a, b) => a.end - b.end);
+    const entries = (races: readonly (SavedRace | RobotRecording)[], kind: Rival['kind']) => races.map(({ name, end }) => ({ name, end, kind }));
+    const others = this.#day.sample ? [...entries(this.#robots, 'robot'), ...entries(this.golden ? [this.golden] : [], 'gold')] : [];
+    const sorted = [...entries(this.finished, 'person'), ...others].sort((a, b) => a.end - b.end);
     let place = 1;
     return sorted.map((entry, i) => {
       if (i > 0 && entry.end > sorted[i - 1]!.end) place = i + 1;
