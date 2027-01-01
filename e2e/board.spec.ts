@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PRO } from '../src/robots/golfer.ts';
-import { fastRaces, FROM_DISK, letTimeRunOut, listenForErrors, open } from './helpers.ts';
+import { fastRaces, FROM_DISK, letTimeRunOut, listenForErrors, open, phase } from './helpers.ts';
 import { Hand } from './player.ts';
 
 const boardBall = (board: Page) => board.evaluate(() => {
@@ -72,6 +72,27 @@ test('the second screen gives the last player the place that the list shows', as
     await expect(board.locator('.last')).toHaveText(new RegExp(`^Last player: ${name}, ${['1st', '2nd', '3rd'][i]} of ${i + 1}, \\d+\\.\\d s$`));
     await expect(board.locator('.times tr', { hasText: name! }).locator('td').first()).toHaveText(String(i + 1));
   }
+});
+
+test('when the course starts again without the player, the second screen invites the next one', async ({ page, context }) => {
+  await open(page, FROM_DISK);
+  const [board] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Second screen' }).click()]);
+  // Before the second screen is ready, it would not hear of the race.
+  await expect(board.locator('.people')).toHaveText('Be the first today!');
+  // A slow visitor: the last ball of the course comes in while the end card is still there.
+  await fastRaces(page, 126, 1);
+  const name = (await page.locator('.card strong').textContent())!;
+  await expect(board.locator('.now')).toContainText(name);
+  await expect(board.locator('.now .clock')).toHaveText('85.6 s');
+  await expect(board.locator('.invite')).toBeHidden();
+  const bottom = await board.evaluate(() => {
+    const { board } = (window as any).parInTheSky;
+    for (let i = 0; i < 7200 && board.race.me; i++) board.advance(1 / 60, performance.now());
+    return [board.race.me, ...['.now', '.invite'].map((place) => (document.querySelector(place) as HTMLElement).hidden)];
+  });
+  expect(await phase(page)).toBe('end');
+  expect(bottom).toEqual([null, true, false]);
+  await expect(board.locator('.last')).toHaveText(`Last player: ${name}, 1st of 1, 85.6 s`);
 });
 
 for (const [name, width, height] of [['lying', 1920, 1080], ['upright', 1080, 1920]] as const) {

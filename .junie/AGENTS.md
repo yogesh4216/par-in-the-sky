@@ -9,6 +9,7 @@ Par in the Sky is a one-minute flick golf race for event booths. `docs/spec.md` 
 - A task is done when every check under it passes. Run `npm run check` at the end and show the result.
 - Never delete, skip or loosen a check to make it pass. Never edit `docs/reference-shots.json`.
 - If a check still fails after three tries, stop. Say which one, what you tried and what you think is wrong.
+- A test that is red in one run and green in the next, without a change, is shaky. Say so, and do not change the game for it.
 - Before you report, run `git status --short` and the tests once more, and report what they show, not what you remember. If you took a change back, say which one and why.
 - Finish by adding an entry to `docs/log.md`: date, task, what you built, what went wrong on the way and which check caught it, what is still open. Write what happened, including mistakes.
 

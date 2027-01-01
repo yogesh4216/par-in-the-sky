@@ -121,6 +121,7 @@ export class Board {
     this.#doneAt = 0;
     this.#film = false;
     this.#root.classList.remove('film-end');
+    this.#showNow();
   }
 
   #learn(tick: number, acts: readonly HandAct[]): void {

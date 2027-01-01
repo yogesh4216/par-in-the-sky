@@ -53,6 +53,7 @@ export class Stage {
   #hole = 0;
   #from = 0;
   #slide = 1;
+  /** Where the player's ball was painted, in pixels. */
   #trail: [number, number][] = [];
 
   constructor(canvas: HTMLCanvasElement, course: Course) {
@@ -119,7 +120,7 @@ export class Stage {
   /** Remembers where the player's ball was, for the light trail behind it. Call it every few ticks. */
   trace(ball: Ball): void {
     if (ball.held || (ball.mode !== 'rolling' && ball.mode !== 'air')) return;
-    this.#trail.push([ball.x, ball.y - ball.z * 0.62]);
+    this.#trail.push(this.#painted(ball));
     if (this.#trail.length > 16) this.#trail.shift();
   }
 
@@ -236,8 +237,8 @@ export class Stage {
       pen.strokeStyle = `rgba(255,238,160,${0.62 * strength})`;
       pen.lineWidth = BALL_RADIUS * this.frame.scale * 1.5 * strength;
       pen.beginPath();
-      pen.moveTo(this.frame.x(x0, y0), this.frame.y(x0, y0));
-      pen.lineTo(this.frame.x(x1, y1), this.frame.y(x1, y1));
+      pen.moveTo(x0, y0);
+      pen.lineTo(x1, y1);
       pen.stroke();
     }
   }
@@ -268,12 +269,14 @@ export class Stage {
   /** The name of the ball right in front of the player. It stays away while it would cover the player's own ball. */
   #tag(name: string, ball: Ball, me: Ball): void {
     const pen = this.#pen;
-    const [x, y] = this.#painted(ball);
+    const [middle, y] = this.#painted(ball);
     const [myX, myY] = this.#painted(me);
     const size = Math.max(15, 17 * this.frame.scale);
     pen.font = `600 ${size}px ${SMALL}`;
     pen.textAlign = 'center';
     const width = pen.measureText(name).width + 14;
+    // At the edge of a narrow screen the name moves in, so that all of it can be read.
+    const x = Math.max(width / 2 + 4, Math.min(this.width - width / 2 - 4, middle));
     const top = y - 22 * this.frame.scale - size * 1.35;
     const mine = BALL_RADIUS * this.frame.scale * 1.4;
     if (Math.abs(myX - x) < width / 2 + mine && Math.abs(myY - top - size * 0.67) < size * 0.67 + mine) return;

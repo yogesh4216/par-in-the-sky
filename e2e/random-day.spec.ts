@@ -29,7 +29,7 @@ async function randomDay(page: Page, seed: number, steps: number): Promise<strin
 
   let paper = empty();
   let before = null as Paper | null;
-  /** The name of the golden ball that the next race becomes. */
+  /** The name of the golden ball that the next race becomes. Nobody gets recorded after a guest who has left. */
   let recording = null as string | null;
   const wrong: string[] = [];
   let step = 'start';
@@ -90,6 +90,7 @@ async function randomDay(page: Page, seed: number, steps: number): Promise<strin
     'two minutes run out': async () => {
       await letTimeRunOut(page);
       if (recording === null) paper.players.push({ name: '', end: 0 });
+      recording = null;
       says('The card', await text(page, '.card'), "Time's up on hole 6", '0 holes done');
     },
     'somebody walks away': async () => {
@@ -100,6 +101,7 @@ async function randomDay(page: Page, seed: number, steps: number): Promise<strin
         for (let i = 0; i < 3000 && game.phase !== 'title'; i++) game.advance(1 / 60);
       });
       if (recording === null) paper.walkedAway++;
+      recording = null;
     },
     'a golden ball gets recorded next': () => staff(async () => {
       if (recording) return;
@@ -187,7 +189,7 @@ async function randomDay(page: Page, seed: number, steps: number): Promise<strin
 }
 
 // Other days: DAYS=4,5,6 npx playwright test e2e/random-day.spec.ts
-for (const seed of (process.env.DAYS ?? '1,2,3').split(',').map(Number)) {
+for (const seed of (process.env.DAYS ?? '1,2,3,16').split(',').map(Number)) {
   test(`random day ${seed}: whatever visitors and staff do, every number on every screen fits a count by hand`, async ({ page }) => {
     const errors = listenForErrors(page);
     await open(page, FROM_DISK);

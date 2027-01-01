@@ -102,7 +102,7 @@ A ball has: hole, x, y, vx, vy, height z, vz, mode (rolling, air, falling, holed
 - An empty day starts with 60 robot balls in grey. Each visitor who finishes replaces one. **New on Dec 31:** a visitor whose two minutes run out leaves no ball. So the robot stays, and the course keeps its 60 balls. The rank says how many are robots: "12th of 60, 41 of them robots".
 - **New:** robots have a dark visor with two bright eyes, people's balls are plain. So nobody has to read anything to tell them apart.
 - **New, sample day:** opened from the web, the page starts with 239 coloured robots that stand in for visitors, so that a judge sees a full day. It says so on the title, in the race, on the end card, in the list and on the second screen. Opened from disk or with `?booth`, a day starts empty. **New on Jan 1:** the list of a sample day holds every ball of the course, also the golden one. So the place in the list is the place on the card.
-- Label the ball directly ahead of the player with its name. **New on Dec 31:** it keeps the label while it jumps, and the label goes up with it. A ball that falls or is in the cup has none. The label never covers the player's own ball, also not while that one jumps.
+- Label the ball directly ahead of the player with its name. **New on Dec 31:** it keeps the label while it jumps, and the label goes up with it. A ball that falls or is in the cup has none. The label never covers the player's own ball, also not while that one jumps. **New on Jan 1:** at the edge of a narrow screen the label moves in, so that all of it can be read.
 - Show up to 1,000 balls.
 
 ## 7. Second screen
@@ -111,7 +111,7 @@ The same page with `?board`, in a second window on a second monitor. The windows
 
 **New:** only the day and the movements of the player's hand travel between the windows. The second screen runs the same physics itself, a quarter of a second behind the player. It can be closed and opened in the middle of a race.
 
-It shows all nine holes with every ball, today's ten best times, the number of visitors, par, and the last visitor's name, time and place in that list. **New on Jan 1:** the last visitor comes from the saved day, so this line is still there after a power cut. It must be readable from five metres: no text under 28 px on a Full HD monitor, lying (1920 × 1080) or upright (1080 × 1920). On an upright one, the holes stand in two columns and the list below them. Nothing that happens during the day moves the course. The current player's ball is large and has a ring.
+It shows all nine holes with every ball, today's ten best times, the number of visitors, par, and the last visitor's name, time and place in that list. **New on Jan 1:** the last visitor comes from the saved day, so this line is still there after a power cut. The box at the bottom belongs to the race on the course: the player's name, place and time, and as soon as the course starts again without the player, the invitation to play. It must be readable from five metres: no text under 28 px on a Full HD monitor, lying (1920 × 1080) or upright (1080 × 1920). On an upright one, the holes stand in two columns and the list below them. Nothing that happens during the day moves the course. The current player's ball is large and has a ring.
 
 ## 8. Saved day and staff panel
 
@@ -119,7 +119,7 @@ It shows all nine holes with every ball, today's ten best times, the number of v
 - The staff panel opens by holding S for two seconds, or a finger in the top left corner for three. It has: new day (asks twice), save day file, load day file, sound on or off, open second screen, record a golden ball.
 - **New on Jan 1:** what goes wrong with a press in the panel stands in the panel, in our own words, until the panel closes. A question waits for its answer, and the keyboard keeps its place, also when the panel is painted again meanwhile. The sound button in the panel and the one beside the game always say the same.
 - **New on Jan 1:** a warning goes when its reason is gone. Two windows with the same game warn the staff until one of them is closed. The sample day and the booth day are two games, so they do not warn each other. A new day ends the warning that a race of the old one could not be saved.
-- **Golden ball:** a race by a guest or staff member, always shown in gold. The end card says whether the visitor beat it. **New on Jan 1:** until the race starts, the staff can take it back: "Do not record it". Removing a recorded one asks first, as a new day does.
+- **Golden ball:** a race by a guest or staff member, always shown in gold. The end card says whether the visitor beat it. **New on Jan 1:** the staff can take a planned recording back: "Do not record it". It is also off when the guest walks away in the middle, or when time runs out and the guest does not race again. So the next visitor never becomes the golden ball by accident. Removing a recorded one asks first, as a new day does.
 - **Day film:** all of today's balls race at once, without a player, with the final table at the end.
 - **New:** a new day keeps the day before as a spare, in case somebody pressed the wrong button.
 
@@ -156,7 +156,7 @@ In the new code, the old hole 5 failed even more clearly, with 12.0%.
 ## 10. Look and sound
 
 - A bright day: strong blue sky, white clouds with blue shadow, striped green turf, coral rails, yellow for the player. Titles in Lilita One, text in Barlow and Barlow Condensed (all under the Open Font License, packed into the build).
-- The player's ball is larger, white, with a dark and yellow ring, so it stands out without colour vision.
+- The player's ball is larger, white, with a dark and yellow ring, so it stands out without colour vision. A light trail follows it. **New on Jan 1:** the trail ends in the ball also while the ball jumps on an upright phone.
 - Sounds are made in code: click, wall, bumper, jump, fall, cup. No music files.
 - With "reduce motion" on: no sliding, no confetti.
 - **New, slow computers:** when fewer than 38 pictures a second arrive, the picture gets less sharp step by step, as long as that helps. The clock and the physics never slow down.

@@ -21,7 +21,10 @@ export function listenForErrors(page: Page): string[] {
 }
 
 /** The saved day as it lies in the browser's database, not as the page remembers it. */
-export const savedDay = (page: Page): Promise<Day | null> => page.evaluate(() => (window as any).parInTheSky.store.load());
+export const savedDay = async (page: Page): Promise<Day | null> => {
+  await page.waitForFunction(() => (window as any).parInTheSky?.store);
+  return page.evaluate(() => (window as any).parInTheSky.store.load());
+};
 
 export const phase = (page: Page): Promise<string> => page.evaluate(() => (window as any).parInTheSky.game.phase);
 

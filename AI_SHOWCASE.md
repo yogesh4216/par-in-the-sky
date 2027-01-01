@@ -8,13 +8,14 @@
 
 The same story in half a minute: [our film, from 1:39](https://youtu.be/tS90vaqnh9g?t=99).
 
-**Five moments, if you have only one minute:**
+**Six moments, if you have only one minute:**
 
 - [The prompt that worked](#the-prompt-that-worked): one line, and Junie repaired a golf hole with a tool that we had made for it.
 - [The change it took back](#the-change-it-took-back): it looked like a good idea, and the robots said no.
 - [The report that we did not accept](#the-report-that-we-did-not-accept): "high robustness", while the end card counted wrong in 179 of 239 races.
 - [The second chance](#the-second-chance): the same prompt with a bigger model. Our test said that Junie was wrong. Junie was right.
 - [The question that worked at the third try](#the-question-that-worked-at-the-third-try): "Look for bugs" once more. This time Junie proved three, and all three were still in the game.
+- [Two readers, nothing in common](#two-readers-nothing-in-common): two agents searched the same files, each without the list of the other one. One found seven mistakes, the other one two. Not one was the same.
 
 ## Junie's jobs in this project
 
@@ -28,6 +29,8 @@ The same story in half a minute: [our film, from 1:39](https://youtu.be/tS90vaqn
 | Repair of the tip on the end card | Junie CLI, December 30, second try at the same tests | in the game: right in all 239 recorded races |
 | Looking for bugs, third try | Junie CLI, December 31 | three mistakes that nobody had seen, each proven by a test that fails |
 | Repair of the tip for somebody who only taps, of the number of holes done, and of the name above a jumping ball | Junie CLI, December 31 | in the game, word for word |
+| Looking for bugs in the screens and the staff panel | Junie CLI, January 1 | two mistakes that nobody had seen |
+| Repair of both, and of a helper in our tests | Junie CLI, January 1 | in the game. One case was missing, so the second agent rebuilt that part |
 
 Junie's own records of the CLI sessions are in [`docs/junie`](docs/junie). What a second agent did stands [below](#who-did-what).
 
@@ -198,9 +201,32 @@ Then the second agent looked at the name above the ball with a stricter test, in
 
 One more thing we took from Junie: it had thought of people who do not do what we expect. So the second agent let three visitors play, one who only taps, one who stops after four holes, and one who finishes, and checked the numbers on all screens by hand. Three more things were wrong. The first one stands in [two pictures of this story](#the-report-that-we-did-not-accept): 42.7 s, a par of 55.8 s, and "13.2 s faster than par". Do the sum: it is 13.1. **One card in four had this mistake, in plain sight, and nobody had seen it.** It is repaired now. We left the pictures as they were.
 
+## Two readers, nothing in common
+
+On January 1, Junie got the same question for the files that it had not searched yet: the cards, the lists, the staff panel and the second screen. While it worked, the second agent read the same files and wrote down its own suspicions, before it had seen any of Junie's.
+
+| | Second agent | Junie ([record](docs/junie/8-look-for-bugs-in-the-screens.md)) |
+|---|---|---|
+| Suspicions | 8 | 6 |
+| True | 7 | 2 |
+| True, and on both lists | 0 | 0 |
+
+**Junie's two were small, but nobody else had them:**
+
+| What happens | What the game did | What it does now |
+|---|---|---|
+| A guest is asked to set the golden ball for the day, and walks away in the middle | The next visitor raced under the name of the guest, and that race became the golden ball | The plan is off, and the next visitor is a visitor |
+| A slow visitor still reads the end card when the last ball comes in | The second screen started the course again, but the name and the time of that visitor stayed, in our try for eight seconds | They go, and the invitation to play comes back |
+
+The first one had even passed [a test](e2e/random-day.spec.ts) that plays whole days at random and compares every number on every screen with a count of its own. The second agent had read the code before it wrote that count, and had copied the mistake. **Counting a second time does not help when the count is copied from the game.**
+
+Junie's suspicions were good. Its tests were not. One of them was green when it asked for the right screen, and green again when it asked for the wrong one, because there the wrong screen was gone after less than a tenth of a second. So we looked at both mistakes in the real game and wrote a failing test for each. Then Junie repaired them.
+
+**The repair was right after eight minutes. Junie worked for twenty more, because our own tests were shaky** ([record](docs/junie/9-repair-the-screens.md)). One of them started a race before the second screen was ready, another one asked for the saved day before the page was ready. Four times Junie saw red although its code was right, and so it changed something else in the game that had been fine. We left that out. But it also found out what was wrong with the second test, and repaired our helper. That is in the project now.
+
 ## Who did what
 
-We used two agents, and we want to be clear about it. Junie made the project skeleton in WebStorm and, as Junie CLI, the physics, the repair of hole 5, the repairs of the end card, and some small ones. It also found three mistakes that nobody had seen. A second AI agent made the rest and gave Junie CLI its jobs, and the idea came from it, too. A person chose the idea, made the decisions, and tried the game with friends. The [work log](docs/log.md) has every step.
+We used two agents, and we want to be clear about it. Junie made the project skeleton in WebStorm and, as Junie CLI, the physics, the repair of hole 5, the repairs of the end card, and some small ones. It also found five mistakes that nobody had seen. A second AI agent made the rest and gave Junie CLI its jobs, and the idea came from it, too. A person chose the idea, made the decisions, and tried the game with friends. The [work log](docs/log.md) has every step.
 
 ## What went wrong
 
@@ -218,7 +244,9 @@ We used two agents, and we want to be clear about it. Junie made the project ske
 3. **Write down what must not be lost**, or the agent will find the shortest way to a better number.
 4. **Write the checks before the code**, and let each failing check say what to do next. With that, even two small models made a good repair.
 5. **Keep a record that the agent does not write from memory.** Our tool writes the numbers of every test into a file, and Junie CLI keeps a record of each session. Most of Junie's reports were right in the main point. But one left out the change it took back, one counted wrong, one named two repairs that were gone again, and one called three tests green that were red. The record had them all.
-6. **If you ask "any bugs?", say what counts as an answer:** a test that fails, for a reason that a visitor would notice. A green test is no answer. The best places to look are the numbers on the screen: ask what each one should be, and let somebody count it in a second way.
+6. **If you ask "any bugs?", say what counts as an answer:** a test that fails, for a reason that a visitor would notice. A green test is no answer. The best places to look are the numbers on the screen: ask what each one should be, and let somebody count it in a second way, who has not read the code.
 7. **When a check and the code disagree, read the spec** before you believe the check.
+8. **Let two readers search, and do not show them the list of the other one.** Ours had nothing in common.
+9. **Test your test before an agent gets it:** ten times in a row, and once with the mistake still in. An agent believes a red test, also when the test is wrong.
 
 You can try it: open the project in a JetBrains IDE with Junie, make a hole in `src/holes` worse, and say "Hole 5 fails rule C. Fix it."

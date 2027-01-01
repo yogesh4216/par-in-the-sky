@@ -133,7 +133,9 @@ test('somebody who only taps the ball for two minutes is told to swipe', async (
   await expect(page.locator('.side .note')).toHaveText('1 player so far. 60 robots fill the course, and every player who finishes replaces one.');
 });
 
-for (const [screen, width, height] of [['a computer', 1280, 760], ['a phone, where the course goes up', 390, 844]] as const) test(`on ${screen}, the name of the ball ahead is always above that ball, and never covers the ball of the visitor`, async ({ page }) => {
+const SCREENS = [['a computer', 1280, 760], ['a phone, where the course goes up', 390, 844]] as const;
+
+for (const [screen, width, height] of SCREENS) test(`on ${screen}, the name of the ball ahead is always above that ball, and never covers the ball of the visitor`, async ({ page }) => {
   await page.setViewportSize({ width, height });
   await open(page, FROM_DISK);
   const seen = await page.evaluate(() => {
@@ -195,6 +197,59 @@ for (const [screen, width, height] of [['a computer', 1280, 760], ['a phone, whe
     const covered = name[0] < right - w && name[2] > left + w && name[1] < bottom - h && name[3] > top + h;
     expect([when, covered]).toEqual([when, false]);
   }
+});
+
+for (const [screen, width, height] of SCREENS) test(`on ${screen}, the light behind a jumping ball ends in the ball, and a name at the edge can be read`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await open(page, FROM_DISK);
+  const { light, ball, names } = await page.evaluate(() => {
+    const { game } = (window as any).parInTheSky;
+    game.start();
+    while (game.phase !== 'race') game.advance(1 / 60);
+    const { race, stage } = game;
+    race.advance = () => {};
+    race.shots = 1;
+    stage.jumpTo(2);
+    for (const { playback } of race.runners) playback.ball.hole = 0;
+    const pen = CanvasRenderingContext2D.prototype as any;
+    const { drawImage, lineTo, roundRect } = pen;
+
+    let light: number[] = [];
+    let ball: number[] = [];
+    for (let i = 0; i < 10; i++) stage.trace(Object.assign(race.me, { hole: 2, mode: 'air', x: 420 + i * 8, y: 310, z: 60 + i * 4 }));
+    const [myX] = stage.place(race.me);
+    pen.lineTo = function (...a: number[]) {
+      if (String(this.strokeStyle).startsWith('rgba(255, 238, 160')) light = a;
+      return lineTo.apply(this, a);
+    };
+    pen.drawImage = function (...a: any[]) {
+      if (a.length === 5 && Math.abs(a[1] + a[3] / 2 - myX) < 0.5) ball = [a[1] + a[3] / 2, a[2] + a[4] / 2];
+      return drawImage.apply(this, a);
+    };
+    game.draw(1);
+    Object.assign(pen, { drawImage, lineTo });
+
+    // One ball at each side of the land, and one behind the cup.
+    Object.assign(race.me, { x: 0, y: 600, mode: 'rolling', z: 0 });
+    const names = [[420, 60], [420, 570], [980, 310]].map(([x, y]) => {
+      Object.assign(race.runners[0].playback.ball, { hole: 2, x, y, mode: 'rolling', z: 0 });
+      let name: string | null = null;
+      pen.roundRect = function (...a: any[]) {
+        if (this.canvas === stage.canvas && a[4] === 6) name = a[0] >= 0 && a[0] + a[2] <= stage.width ? 'inside' : 'cut off';
+        return roundRect.apply(this, a);
+      };
+      // The page looks for the ball ahead only in every fourth picture.
+      for (let i = 0; i < 8; i++) {
+        game.advance(1 / 60);
+        game.draw(1);
+      }
+      Object.assign(pen, { roundRect });
+      return name;
+    });
+    return { light, ball, names };
+  });
+  expect(Math.hypot(light[0]! - ball[0]!, light[1]! - ball[1]!)).toBeLessThan(1);
+  expect(names).toEqual(['inside', 'inside', 'inside']);
 });
 
 test('goes back to the title by itself: 25 seconds without input in a race, 30 on the end card', { tag: '@everywhere' }, async ({ page }) => {

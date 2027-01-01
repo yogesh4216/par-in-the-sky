@@ -310,14 +310,16 @@ export class Game {
     const finished = race.finished && facts.ball.end === me.end;
     if (race.finished && !finished) this.trouble = 'A race did not play back to the same tick. It was not saved.';
 
-    const becameGolden = finished && this.goldenNext !== null;
+    // The plan to record somebody ends with the race. Only "Race again" on this card takes it up once more.
+    const guest = this.goldenNext;
+    this.goldenNext = null;
+    const becameGolden = finished && guest !== null;
     if (finished || !race.finished) {
       const saved: SavedRace = { name: this.#name, at: Date.now(), end: finished ? me.end : 0, flicks: pack(race.flicks), course: COURSE_VERSION };
       if (becameGolden) {
         this.book.setGolden(saved);
-        this.goldenNext = null;
         this.save();
-      } else if (this.goldenNext === null) {
+      } else if (guest === null) {
         this.book.add(saved);
         this.#keep(this.#store.add(saved, this.book.day));
       }
@@ -326,7 +328,10 @@ export class Game {
     const rivals = race.runners;
     const place = 1 + rivals.filter((rival) => rival.end < me.end).length;
     const people = this.book.finished;
-    const again = button('Race again', () => this.start(), 'go');
+    const again = button('Race again', () => {
+      if (!becameGolden) this.goldenNext = guest;
+      this.start();
+    }, 'go');
     const next = button('Next player', () => this.toTitle());
     this.#showCard(endCard({
       name: this.#name, end: finished ? me.end : null, hole: Math.min(9, me.hole + 1), holesDone: facts.holes.filter((h) => !h.movedOn).length, place, of: rivals.length + 1,
@@ -488,6 +493,7 @@ export class Game {
       this.book.walkedAway(this.#touchedHole);
       this.save();
     }
+    this.goldenNext = null;
     this.toTitle();
   }
 
