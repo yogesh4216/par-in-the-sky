@@ -71,6 +71,10 @@ Since January 1 a test does this check by hand itself. In [a day without a plan]
 
 This test had a gap as well. Its count said that a planned golden ball stays when the guest walks away, because the game did it like that, and the count came from somebody who had read the code. So it was green, and the next visitor got the golden ball of the guest. Junie [found it](../AI_SHOWCASE.md#two-readers-nothing-in-common) on the same day. Now the count follows the spec, not the game.
 
+## How we know that the light follows the ball
+
+A picture is harder to check than a number. After a fall, a beam of light lay across the hole for about a second, in 211 of the 239 recorded races, and nobody had said a word about it. Junie [found it](../AI_SHOWCASE.md#in-plain-sight) on January 2. Now a robot that falls nine times plays a whole race in a test, on a computer and on a phone. The test takes every line of the light, 60 times per second, and compares it with the way of the ball in the last 0.4 seconds, also when the window gets another size.
+
 ## Tests
 
 With every push, GitHub runs types, 142 unit tests, the lab with its five rules, and whole races in three browser engines, with a mouse, a finger or only the keyboard. Some of them do what happens at a booth: the network goes away, somebody walks off in the middle of a race, the browser gets killed, a window is closed and opened again. In a long run, 200 races in a row used no more memory at the end than at the start. And once, robot visitors came for a whole hour at normal speed, in each of the three engines: 122 finished a race, 24 walked away in the middle, and nothing went wrong.

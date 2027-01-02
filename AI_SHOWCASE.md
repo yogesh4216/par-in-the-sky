@@ -8,7 +8,7 @@
 
 The same story in half a minute: [our film, from 1:39](https://youtu.be/tS90vaqnh9g?t=99).
 
-**Six moments, if you have only one minute:**
+**Seven moments, if you have only one minute:**
 
 - [The prompt that worked](#the-prompt-that-worked): one line, and Junie repaired a golf hole with a tool that we had made for it.
 - [The change it took back](#the-change-it-took-back): it looked like a good idea, and the robots said no.
@@ -16,6 +16,7 @@ The same story in half a minute: [our film, from 1:39](https://youtu.be/tS90vaqn
 - [The second chance](#the-second-chance): the same prompt with a bigger model. Our test said that Junie was wrong. Junie was right.
 - [The question that worked at the third try](#the-question-that-worked-at-the-third-try): "Look for bugs" once more. This time Junie proved three, and all three were still in the game.
 - [Two readers, nothing in common](#two-readers-nothing-in-common): two agents searched the same files, each without the list of the other one. One found seven mistakes, the other one two. Not one was the same.
+- [In plain sight](#in-plain-sight): a beam of light lay across the hole in 211 of 239 races, and nobody had said a word. Junie found it in the code. Then it got [the same repair twice](#the-same-job-twice): 34 minutes, and then 11. In between, we had repaired our own project.
 
 ## Junie's jobs in this project
 
@@ -31,6 +32,8 @@ The same story in half a minute: [our film, from 1:39](https://youtu.be/tS90vaqn
 | Repair of the tip for somebody who only taps, of the number of holes done, and of the name above a jumping ball | Junie CLI, December 31 | in the game, word for word |
 | Looking for bugs in the screens and the staff panel | Junie CLI, January 1 | two mistakes that nobody had seen |
 | Repair of both, and of a helper in our tests | Junie CLI, January 1 | in the game. One case was missing, so the second agent rebuilt that part |
+| Looking for bugs in the drawing and the sounds | Junie CLI, January 2 | two mistakes. One of them nobody had seen |
+| Repair of the light behind the ball, the same job twice | Junie CLI, January 2 | the second try is in the game, word for word |
 
 Junie's own records of the CLI sessions are in [`docs/junie`](docs/junie). What a second agent did stands [below](#who-did-what).
 
@@ -224,9 +227,41 @@ Junie's suspicions were good. Its tests were not. One of them was green when it 
 
 **The repair was right after eight minutes. Junie worked for twenty more, because our own tests were shaky** ([record](docs/junie/9-repair-the-screens.md)). One of them started a race before the second screen was ready, another one asked for the saved day before the page was ready. Four times Junie saw red although its code was right, and so it changed something else in the game that had been fine. We left that out. But it also found out what was wrong with the second test, and repaired our helper. That is in the project now.
 
+## In plain sight
+
+On January 2, Junie got the question for the last files: the drawing and the sounds ([record](docs/junie/10-look-for-bugs-in-the-drawing.md)). It proved two mistakes. One was on the second agent's list, too. The other one was new:
+
+| Before | After |
+|---|---|
+| ![Hole 2 before: the ball has come back after a fall, and a broad beam of light leads from it across the hole to the edge on the right](docs/pictures/fall-before.png) | ![The same moment after the repair: no light at all](docs/pictures/fall-after.png) |
+
+*The same moment of the same race. The ball has fallen off the cloud on the right, and has just come back on the left.*
+
+The light behind the ball shows where the ball has just rolled. But after a fall, it also joined the edge with the place where the ball came back. So a beam lay across the hole, just when the player was aiming the next shot. We played the 239 recorded races once more. **The beam was there in 211 of them, about a second each time.** Nobody had said a word about it: not the friends who played, and not the second agent, who had written this light. Junie found it in the code.
+
+**On the way, one of Junie's tests was green because it saw nothing.** It looked for the light in a colour that does not exist in the game. Junie noticed that by itself, took the right colour from the code, and let the test make sure first that it sees any light at all. Now our [skill](.junie/skills/prove-a-bug/SKILL.md) asks for that.
+
+## The same job twice
+
+A rule in the spec, a test that fails, one prompt. After 17 minutes, Junie had the right repair. But the test stayed red: our browser tests looked at the last page that somebody had built, and Junie had not built a new one. So it changed its right repair two more times. In the end everything was green, and the light was three times shorter than before. No test noticed that, and the report did not say it.
+
+The old page had misled Junie on December 31, too. That time, we only wrote down: "build first". **But when an agent falls into the same hole twice, the mistake is the hole.** So now every test run builds the page first, and the spec and the test know how long the light is. Then Junie got the same job again, from the same code:
+
+| | First try | Second try |
+|---|---|---|
+| The tests look at | the last page that somebody built | the code as it is |
+| How long the light should be | written nowhere | in the spec and in the test |
+| Who gave the answers | the smallest model, 42 of 51 | the smallest model, 38 of 43 |
+| The repair was right after | 17 minutes | 7 minutes |
+| After that | changed two more times | not touched again |
+| Time | 34 minutes | 11 minutes |
+| Junie's record | [11](docs/junie/11-repair-the-light.md) | [12](docs/junie/12-repair-the-light-again.md) |
+
+The second one is in the game, word for word. Again, two tries are not a study. But in [the second chance](#the-second-chance), a bigger model had made the difference. **Here it was the same small model, and the difference was our project.**
+
 ## Who did what
 
-We used two agents, and we want to be clear about it. Junie made the project skeleton in WebStorm and, as Junie CLI, the physics, the repair of hole 5, the repairs of the end card, and some small ones. It also found five mistakes that nobody had seen. A second AI agent made the rest and gave Junie CLI its jobs, and the idea came from it, too. A person chose the idea, made the decisions, and tried the game with friends. The [work log](docs/log.md) has every step.
+We used two agents, and we want to be clear about it. Junie made the project skeleton in WebStorm and, as Junie CLI, the physics, the repair of hole 5, the repairs of the end card, and some small ones. It also found six mistakes that nobody had seen. A second AI agent made the rest and gave Junie CLI its jobs, and the idea came from it, too. A person chose the idea, made the decisions, and tried the game with friends. The [work log](docs/log.md) has every step.
 
 ## What went wrong
 
@@ -235,6 +270,7 @@ We used two agents, and we want to be clear about it. Junie made the project ske
 - Junie's log said that the second run of the physics checks passed. Its session record says: the third. We had copied the wrong number into this story, and found it only when we read the record.
 - The game passed every test in one browser engine and failed in two others. One of them complained 41,000 times in a single test. Since then, whole races run in three engines with every push.
 - The wider hole 5 has a price: typical robots do not make a hole in one there any more. It was 7% before.
+- The browser tests looked at the last page that somebody had built, not at the code. That misled Junie on two days. Now every run builds its own page.
 - Our text about the tests said that a test compares the end card with all 239 recorded races. There was no such test. We had made this comparison once, by hand. Now there is one.
 
 ## What you can copy
@@ -243,10 +279,11 @@ We used two agents, and we want to be clear about it. Junie made the project ske
 2. **Return a picture, too.** The number says that something is wrong. The picture says where.
 3. **Write down what must not be lost**, or the agent will find the shortest way to a better number.
 4. **Write the checks before the code**, and let each failing check say what to do next. With that, even two small models made a good repair.
-5. **Keep a record that the agent does not write from memory.** Our tool writes the numbers of every test into a file, and Junie CLI keeps a record of each session. Most of Junie's reports were right in the main point. But one left out the change it took back, one counted wrong, one named two repairs that were gone again, and one called three tests green that were red. The record had them all.
-6. **If you ask "any bugs?", say what counts as an answer:** a test that fails, for a reason that a visitor would notice. A green test is no answer. The best places to look are the numbers on the screen: ask what each one should be, and let somebody count it in a second way, who has not read the code.
+5. **Keep a record that the agent does not write from memory.** Our tool writes the numbers of every test into a file, and Junie CLI keeps a record of each session. Most of Junie's reports were right in the main point. But one left out the change it took back, one counted wrong, one named two repairs that were gone again, one called three tests green that were red, and one did not say that the light was shorter now. The record had them all.
+6. **If you ask "any bugs?", say what counts as an answer:** a test that fails, for a reason that a visitor would notice. A green test is no answer. And a test that looks for something must first show that it has seen it. The best places to look are the numbers on the screen: ask what each one should be, and let somebody count it in a second way, who has not read the code.
 7. **When a check and the code disagree, read the spec** before you believe the check.
-8. **Let two readers search, and do not show them the list of the other one.** Ours had nothing in common.
-9. **Test your test before an agent gets it:** ten times in a row, and once with the mistake still in. An agent believes a red test, also when the test is wrong.
+8. **Let two readers search, and do not show them the list of the other one.** Ours found twelve mistakes in this way. Only one was on both lists.
+9. **Test your test before an agent gets it:** ten times in a row, once with the mistake still in, and once against a right repair. An agent believes a red test, also when the test is wrong.
+10. **When your agent falls into the same hole twice, close the hole.** Do not write a longer prompt. Ours even got shorter, and the same job took a third of the time.
 
 You can try it: open the project in a JetBrains IDE with Junie, make a hole in `src/holes` worse, and say "Hole 5 fails rule C. Fix it."

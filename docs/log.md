@@ -304,3 +304,31 @@ Found by asking of every number and every sentence on the screens: where does it
 - On an upright phone, the trail of light behind the ball went sideways while the ball jumped. In a real jump it ended about 7 pixels beside the ball.
 - On a narrow screen, a long name above the ball ahead could be cut off at the edge, by up to 9 pixels where we measured it. Now it moves in.
 - A browser test asks for both, on a computer and on a phone. On the phone it failed before.
+
+## 2027-01-02 · "Look for bugs" in the drawing and the sounds (Junie CLI)
+
+*Junie's own entry, word for word ([record](junie/10-look-for-bugs-in-the-drawing.md)). It worked on the game from before the last two entries.*
+
+- **Proven bugs:**
+  1. In upright (portrait) mode, `Stage.#drawTrail()` projects trail points using coordinates where jumping balls have their light trail separated sideways from the ball. (`e2e/suspicions.spec.ts`)
+  2. When a ball falls and respawns, `Stage.#drawTrail()` retains trail segments from before the fall, causing a spurious trail segment to connect the edge of the hole across the map to the tee/spot. (`e2e/suspicions.spec.ts`)
+- **Suspicions that were wrong:**
+  1. Suspicion that wall events with zero strength would throw an `InvalidStateError` in Web Audio API was wrong, as volume parameters are bounded safely. (`tests/suspicions.test.ts`)
+- **What could not be tested:**
+  - Real browser audio hardware failure states and asynchronous Web Audio context suspensions.
+
+## 2027-01-02 · What Junie found, checked (second agent)
+
+- Both mistakes are true, and the wrong suspicion is really wrong: with a running sound engine, even a touch of strength 0 makes no error.
+- The first one is the trail on an upright phone. The second agent had found and repaired it the day before, and Junie did not know that. Its test is green with our repair.
+- **The second one nobody had seen.** After a fall, the light joined the edge with the place where the ball came back. We played the 239 recorded races again: 862 such beams in 211 races. Each was there for about a second, the longest for 2.7 seconds, because the light waits while a hand holds the ball. In our film, the player's ball never falls.
+- In the same lines, the second agent found a mistake of its own from the day before. Since then, the light was kept in pixels. When somebody turned the phone during a shot, a part of it stood in the wrong place.
+- Junie's first browser tests asked for a colour of the light that is not in the game. One was red for the wrong reason, and the other one was green because it saw nothing. Twenty minutes later, Junie took the colour from the code and let both tests make sure first that there is light. Still, its test for the fall could never become green: it asks for light right after the fall, and after a right repair there is none. So the second agent wrote another one.
+- Our own time limit of 90 minutes stopped Junie before its closing report. The search ends here. Junie has now looked at every screen, the saved day, the input, the drawing and the sounds. It has not searched its own physics, the robots, the self-test and a few small files.
+
+## 2027-01-02 · The light, repaired twice (Junie CLI and second agent)
+
+- **First try** ([record](junie/11-repair-the-light.md)): right after 17 minutes, finished after 34. In between, three test runs were red, because they looked at the page from before the repair. The command in our prompt built a new page, but it ran longer than the minute that Junie allows, so Junie used a shorter one without the build. Then it changed its right repair twice. In the end, the light was 0.13 seconds long instead of 0.4, and no test noticed it.
+- **What we closed in between.** Every browser test run now builds the page first. It opens only its own page: before, it took any server that was already running, also one of another folder. And a second run right after the first one starts now: before, 5 of 10 did not. The spec and the test know how long the light is. The skill asks a test to show first that it has seen what it looks for, and to take colours and names from the code. `AGENTS.md` names a command for a single browser test.
+- **Second try** ([record](junie/12-repair-the-light-again.md)), from the same code: 11 minutes, one version, and right. It is in the game, word for word. We did not take over its entry in this file: it stood in the place of the title.
+- The new test plays a whole race with nine falls, changes the size of the window on the way, and compares every line of the light with the way of the ball. With the old game it is red on both screens, with either half of the repair, too, and with Junie's shorter light as well. With the repair it was green 20 times out of 20.
