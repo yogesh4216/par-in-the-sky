@@ -538,6 +538,7 @@ export class Game {
       const [x, y] = this.stage.place(event);
       const { scale } = this.stage.frame;
       if (event.kind === 'land') this.#effects.puff(x, y, 9, 7 * scale);
+      if (event.kind === 'fall') this.stage.clearTrail();
       if (event.kind === 'moved-on') this.say("Time's up. Next hole!", 1.4);
       if (event.kind !== 'cup') continue;
       this.#hud();

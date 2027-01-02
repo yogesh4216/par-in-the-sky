@@ -53,8 +53,8 @@ export class Stage {
   #hole = 0;
   #from = 0;
   #slide = 1;
-  /** Where the player's ball was painted, in pixels. */
-  #trail: [number, number][] = [];
+  /** Where the player's ball was, in course coordinates [x, y, z]. */
+  #trail: [number, number, number][] = [];
 
   constructor(canvas: HTMLCanvasElement, course: Course) {
     this.canvas = canvas;
@@ -120,7 +120,7 @@ export class Stage {
   /** Remembers where the player's ball was, for the light trail behind it. Call it every few ticks. */
   trace(ball: Ball): void {
     if (ball.held || (ball.mode !== 'rolling' && ball.mode !== 'air')) return;
-    this.#trail.push(this.#painted(ball));
+    this.#trail.push([ball.x, ball.y, ball.z]);
     if (this.#trail.length > 16) this.#trail.shift();
   }
 
@@ -231,14 +231,18 @@ export class Stage {
     const pen = this.#pen;
     pen.lineCap = 'round';
     for (let i = 1; i < this.#trail.length; i++) {
-      const [x0, y0] = this.#trail[i - 1]!;
-      const [x1, y1] = this.#trail[i]!;
+      const [x0, y0, z0] = this.#trail[i - 1]!;
+      const [x1, y1, z1] = this.#trail[i]!;
+      const [px0, py0] = this.place({ x: x0, y: y0 });
+      const [px1, py1] = this.place({ x: x1, y: y1 });
+      const up0 = z0 * this.frame.scale * 0.62;
+      const up1 = z1 * this.frame.scale * 0.62;
       const strength = i / this.#trail.length;
       pen.strokeStyle = `rgba(255,238,160,${0.62 * strength})`;
       pen.lineWidth = BALL_RADIUS * this.frame.scale * 1.5 * strength;
       pen.beginPath();
-      pen.moveTo(x0, y0);
-      pen.lineTo(x1, y1);
+      pen.moveTo(px0, py0 - up0);
+      pen.lineTo(px1, py1 - up1);
       pen.stroke();
     }
   }
