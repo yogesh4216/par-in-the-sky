@@ -1,6 +1,6 @@
 # Junie and the same seven tests, second try
 
-December 30, 2026, 08:04 UTC. 32 minutes. The same prompt and the same code as in [record 4](4-seven-failing-tests.md), but with bigger models: they gave 47 of the 48 answers. All seven tests are green at the end, and this repair of the tip is in the game now: [the story](../../AI_SHOWCASE.md#the-second-chance). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
+December 30, 2026, 08:04 UTC. 32 minutes. The same prompt and the same code as in [record 4](4-seven-failing-tests.md), but with bigger models: they gave 47 of the 48 answers. All seven tests are green at the end, and this repair of the tip is in the game now: [the story](../ai-story.md#the-second-chance). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
 
 The prompt:
 

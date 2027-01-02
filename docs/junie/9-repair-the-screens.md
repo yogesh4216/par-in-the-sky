@@ -1,6 +1,6 @@
 # Junie repairs the two mistakes
 
-January 1, 2027, 09:35 UTC. 28 minutes. Two browser tests fail, and the rules for them are in the spec. The smallest model gave 27 of the 46 answers. The repair is right after eight minutes. After that, four test runs are red because of our own tests, and Junie changes more than it needs to: [the story](../../AI_SHOWCASE.md#two-readers-nothing-in-common). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
+January 1, 2027, 09:35 UTC. 28 minutes. Two browser tests fail, and the rules for them are in the spec. The smallest model gave 27 of the 46 answers. The repair is right after eight minutes. After that, four test runs are red because of our own tests, and Junie changes more than it needs to: [the story](../ai-story.md#two-readers-nothing-in-common). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
 
 The prompt:
 

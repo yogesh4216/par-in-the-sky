@@ -1,6 +1,6 @@
 # Junie repairs what it found
 
-December 31, 2026, 09:33 UTC. 18 minutes. Bigger models read most of the code and ran the tests. Then their answers for the day were used up, and two small ones wrote the repair in about a minute. It is in the game, word for word. One of the four rules was missed. And the last run of the browser tests below is red, because Junie had not built the page again, although its report says that they pass: [the story](../../AI_SHOWCASE.md#the-repair-and-the-report-about-it). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
+December 31, 2026, 09:33 UTC. 18 minutes. Bigger models read most of the code and ran the tests. Then their answers for the day were used up, and two small ones wrote the repair in about a minute. It is in the game, word for word. One of the four rules was missed. And the last run of the browser tests below is red, because Junie had not built the page again, although its report says that they pass: [the story](../ai-story.md#the-repair-and-the-report-about-it). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
 
 The prompt:
 

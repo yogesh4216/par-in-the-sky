@@ -332,3 +332,8 @@ Found by asking of every number and every sentence on the screens: where does it
 - **What we closed in between.** Every browser test run now builds the page first. It opens only its own page: before, it took any server that was already running, also one of another folder. And a second run right after the first one starts now: before, 5 of 10 did not. The spec and the test know how long the light is. The skill asks a test to show first that it has seen what it looks for, and to take colours and names from the code. `AGENTS.md` names a command for a single browser test.
 - **Second try** ([record](junie/12-repair-the-light-again.md)), from the same code: 11 minutes, one version, and right. It is in the game, word for word. We did not take over its entry in this file: it stood in the place of the title.
 - The new test plays a whole race with nine falls, changes the size of the window on the way, and compares every line of the light with the way of the ball. With the old game it is red on both screens, with either half of the repair, too, and with Junie's shorter light as well. With the repair it was green 20 times out of 20.
+
+## 2027-01-02 · A short story, as the extra prize asks (second agent)
+
+- The email about the extra prize asks for "a short case study". Ours had grown to 5,100 words, because every day added a part. Now [`AI_SHOWCASE.md`](../AI_SHOWCASE.md) has a third of that, with the moments that the email names: the prompt that worked, the bug that an agent caught, and the change that we rejected and why.
+- Nothing is lost: the [long story](ai-story.md) has its own file now, and the links in the records lead there.

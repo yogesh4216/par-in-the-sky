@@ -60,7 +60,7 @@ The rules ask for at least one JetBrains tool. We used Junie, the coding agent f
 | All other code, the texts and the film | a second AI agent |
 | Direction, decisions, playtests with friends | the author |
 
-**The story of Junie and its 1,500 robot golfers is in [`AI_SHOWCASE.md`](AI_SHOWCASE.md)**, and [`docs/junie`](docs/junie) holds Junie's own records of its sessions. How we measured things, and what the numbers do not say, is in [`docs/method.md`](docs/method.md).
+**The story of Junie and its 1,500 robot golfers is in [`AI_SHOWCASE.md`](AI_SHOWCASE.md)**, a short case study. [The long version](docs/ai-story.md) has every table and every mistake, and [`docs/junie`](docs/junie) holds Junie's own records of its sessions. How we measured things, and what the numbers do not say, is in [`docs/method.md`](docs/method.md).
 
 ## Run it
 

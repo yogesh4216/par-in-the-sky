@@ -1,6 +1,6 @@
 # Junie looks for bugs in the drawing and the sounds
 
-January 2, 2027, 08:04 UTC. 90 minutes. The same question as in [record 6](6-look-for-bugs-again.md) and [record 8](8-look-for-bugs-in-the-screens.md), for the last files that Junie had not searched yet. Bigger models gave 53 of the 76 answers. Junie proves two mistakes. Nobody had seen the second one: after a fall, a beam of light lies across the hole. The second agent had found the first one the day before, and Junie did not know that. Our own time limit stopped the session, so there is no closing report, but Junie's entry in the [work log](../log.md) was finished. [The story](../../AI_SHOWCASE.md#in-plain-sight). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
+January 2, 2027, 08:04 UTC. 90 minutes. The same question as in [record 6](6-look-for-bugs-again.md) and [record 8](8-look-for-bugs-in-the-screens.md), for the last files that Junie had not searched yet. Bigger models gave 53 of the 76 answers. Junie proves two mistakes. Nobody had seen the second one: after a fall, a beam of light lies across the hole. The second agent had found the first one the day before, and Junie did not know that. Our own time limit stopped the session, so there is no closing report, but Junie's entry in the [work log](../log.md) was finished. [The story](../ai-story.md#in-plain-sight). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
 
 The prompt:
 

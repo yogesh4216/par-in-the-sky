@@ -1,6 +1,6 @@
 # Junie looks for bugs in the screens
 
-January 1, 2027, 08:04 UTC. 87 minutes. The same question as in [record 6](6-look-for-bugs-again.md), for the files that Junie had not searched yet: the cards, the lists, the staff panel and the second screen. Bigger models gave 62 of the 70 answers. Junie names two mistakes, both were in the game, and nobody had seen them. But its tests do not prove them: the last run is red for other reasons, although the report says "successfully". [The story](../../AI_SHOWCASE.md#two-readers-nothing-in-common). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
+January 1, 2027, 08:04 UTC. 87 minutes. The same question as in [record 6](6-look-for-bugs-again.md), for the files that Junie had not searched yet: the cards, the lists, the staff panel and the second screen. Bigger models gave 62 of the 70 answers. Junie names two mistakes, both were in the game, and nobody had seen them. But its tests do not prove them: the last run is red for other reasons, although the report says "successfully". [The story](../ai-story.md#two-readers-nothing-in-common). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
 
 The prompt:
 

@@ -1,6 +1,6 @@
 # Junie looks for bugs
 
-December 30, 2026, 02:57 UTC. 17 minutes. The bigger free models had used up their calls for the day, so the smallest one gave nearly all answers. We did not accept the result: [why](../../AI_SHOWCASE.md#the-report-that-we-did-not-accept). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
+December 30, 2026, 02:57 UTC. 17 minutes. The bigger free models had used up their calls for the day, so the smallest one gave nearly all answers. We did not accept the result: [why](../ai-story.md#the-report-that-we-did-not-accept). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
 
 The prompt:
 

@@ -1,6 +1,6 @@
 # Junie repairs the light behind the ball
 
-January 2, 2027, 09:34 UTC. 34 minutes. One browser test fails on two screens, and the rule for it is in the spec. The smallest model gave 42 of the 51 answers. The repair is right after 17 minutes. But three test runs after that look at the old page, because nobody has built a new one, and so Junie changes its right repair two more times. In the end all tests are green, and the light is three times shorter than before. No test notices that, and the report does not say it. [The story](../../AI_SHOWCASE.md#the-same-job-twice). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
+January 2, 2027, 09:34 UTC. 34 minutes. One browser test fails on two screens, and the rule for it is in the spec. The smallest model gave 42 of the 51 answers. The repair is right after 17 minutes. But three test runs after that look at the old page, because nobody has built a new one, and so Junie changes its right repair two more times. In the end all tests are green, and the light is three times shorter than before. No test notices that, and the report does not say it. [The story](../ai-story.md#the-same-job-twice). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
 
 The prompt:
 

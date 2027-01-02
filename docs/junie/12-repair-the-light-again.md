@@ -1,6 +1,6 @@
 # Junie gets the same repair once more
 
-January 2, 2027, 10:12 UTC. 11 minutes. The same job as in [record 11](11-repair-the-light.md), from the same code. What is new: every test run builds the page first, and the spec and the test know how long the light is. The smallest model gave 38 of the 43 answers. One version, and it is right. It is in the game, word for word. [The story](../../AI_SHOWCASE.md#the-same-job-twice). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
+January 2, 2027, 10:12 UTC. 11 minutes. The same job as in [record 11](11-repair-the-light.md), from the same code. What is new: every test run builds the page first, and the spec and the test know how long the light is. The smallest model gave 38 of the 43 answers. One version, and it is right. It is in the game, word for word. [The story](../ai-story.md#the-same-job-twice). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
 
 The prompt:
 

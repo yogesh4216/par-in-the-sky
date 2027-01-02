@@ -1,6 +1,6 @@
 # Junie looks for bugs, third try
 
-December 31, 2026, 08:05 UTC. 82 minutes. The same prompt and the same code as in [record 3](3-look-for-bugs.md), with a [better skill](../../.junie/skills/prove-a-bug/SKILL.md) and bigger models: they gave 59 of the 74 answers. At the end there are three tests that fail, and all three mistakes were still in the game: [the story](../../AI_SHOWCASE.md#the-question-that-worked-at-the-third-try). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
+December 31, 2026, 08:05 UTC. 82 minutes. The same prompt and the same code as in [record 3](3-look-for-bugs.md), with a [better skill](../../.junie/skills/prove-a-bug/SKILL.md) and bigger models: they gave 59 of the 74 answers. At the end there are three tests that fail, and all three mistakes were still in the game: [the story](../ai-story.md#the-question-that-worked-at-the-third-try). Everything below the line is Junie CLI's own record of the session. We only shortened the name of the folder.
 
 The prompt:
 

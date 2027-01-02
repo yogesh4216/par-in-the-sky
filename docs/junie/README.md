@@ -21,4 +21,4 @@ Junie CLI ran with free models. In jobs 1, 2, 5, 6, 8 and 10, bigger ones did mo
 
 Junie's first job, the project skeleton, ran inside WebStorm on December 24, so there is no file here. Junie's own notes about it are the first two entries of the [work log](../log.md).
 
-The story around these records is in [`AI_SHOWCASE.md`](../../AI_SHOWCASE.md).
+The story around these records: [the short one](../../AI_SHOWCASE.md), and [the long one](../ai-story.md).
