@@ -25,7 +25,7 @@ Par in the Sky is a one-minute flick golf race for event booths. `docs/spec.md` 
 - `src/input`, `src/view`, `src/board`, `src/day`, `src/selftest`: reading the hand, drawing, second screen, saved day, self-test.
 - `src/robots/recorded-races.json` is made by `npm run robots`. Run it again after every change of a hole, otherwise a test fails.
 - `tools`: the lab, the report, the robot recorder and the lab server.
-- `tests`: unit tests (`npm run test`). `e2e`: whole races in real browsers (`npm run e2e`).
+- `tests`: unit tests (`npm run test`). `e2e`: whole races in real browsers (`npm run e2e`, some minutes). One browser test takes seconds: `npx playwright test race -g "part of its name" --project=chromium --trace=off`. Every run builds the page first, so the test always looks at your last change.
 - Small files and plain names. Comment only where the reason is not obvious.
 
 ## Limits

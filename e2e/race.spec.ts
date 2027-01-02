@@ -252,6 +252,91 @@ for (const [screen, width, height] of SCREENS) test(`on ${screen}, the light beh
   expect(names).toEqual(['inside', 'inside', 'inside']);
 });
 
+for (const [screen, width, height] of SCREENS) test(`on ${screen}, the light shows the last 0.4 seconds of the ball, and nothing from before a fall`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await open(page, FROM_DISK);
+  const seen = await page.evaluate(() => {
+    const { game, robots } = (window as any).parInTheSky;
+    const { stage } = game;
+    const pen = CanvasRenderingContext2D.prototype as any;
+    const { moveTo, lineTo } = pen;
+    // Both ends of every line of the light in one picture, the oldest one first.
+    let light: number[][] = [];
+    let from: number[] = [];
+    pen.moveTo = function (...a: number[]) {
+      from = a;
+      return moveTo.apply(this, a);
+    };
+    pen.lineTo = function (...a: number[]) {
+      if (String(this.strokeStyle).startsWith('rgba(255, 238, 160')) light.push(from, a);
+      return lineTo.apply(this, a);
+    };
+
+    // A robot that often falls plays a whole race. `way` has the place of its ball at every tick since it came to the hole, or back from a fall.
+    const flicks = robots(3);
+    let way: { x: number; y: number; z: number }[] = [];
+    // Ticks since a hand has held the ball.
+    let free = 0;
+    let [next, pressed, before, hole, tick] = [0, false, 'rolling', 0, 0];
+    let [last, right] = ['the start', true];
+    let [falls, rolling] = [0, 0];
+    const wrong: string[] = [];
+    game.start();
+    for (let half = 0; half < 60_000 && game.phase !== 'end'; half++) {
+      const { race } = game;
+      const flick = flicks[next];
+      if (game.phase === 'race' && flick) {
+        if (!pressed && race.tick === flick[0]) {
+          race.press();
+          pressed = true;
+        } else if (pressed && race.tick === flick[1]) {
+          race.flick(flick[2], flick[3]);
+          pressed = false;
+          next++;
+        }
+      }
+      game.touched();
+      game.advance(1 / 240);
+      const { me } = game.race;
+      if (!me) break;
+      const back = before === 'falling' && me.mode === 'rolling';
+      if (back) falls++;
+      if (back || me.hole !== hole) [way, free, last, right] = [[], 0, back ? 'a fall' : 'a new hole', true];
+      [before, hole] = [me.mode, me.hole];
+      if (game.race.tick !== tick) {
+        tick = game.race.tick;
+        way.push({ x: me.x, y: me.y, z: me.z });
+        free = me.held ? 0 : free + 1;
+      }
+      if (half % 4 > 0) continue;
+
+      // Somebody turns the phone, or makes the window smaller, also while the ball rolls.
+      if (half % 1000 === 0) {
+        const less = (half / 1000) % 2 === 0 ? 0 : 90;
+        stage.resize(innerWidth - less, innerHeight - less, { left: 4, top: 86, width: innerWidth - less - 8, height: innerHeight - less - 100 });
+        [last, right] = ['a new size of the picture', true];
+      }
+      light = [];
+      game.draw(half / 240);
+      const places = way.map(({ x, y, z }) => [stage.frame.x(x, y), stage.frame.y(x, y) - z * 0.62 * stage.frame.scale]);
+      const away = ([x, y]: number[], places: number[][]) => Math.round(Math.min(...places.map(([px, py]) => Math.hypot(x! - px!, y! - py!))));
+      const aside = Math.max(0, ...light.map((end) => away(end, places)));
+      // A ball that has rolled for half a second has a light that begins where the ball was 0.4 seconds ago, give or take 2 ticks.
+      const old = free > 60 && (me.mode === 'rolling' || me.mode === 'air') ? places.slice(-49, -44) : [];
+      const late = old.length > 0 ? away(light[0] ?? [0, 0], old) : 0;
+      if (old.length > 0 && away(old[0]!, places.slice(-1)) > 20) rolling++;
+      // One line for each moment, not for each picture.
+      const answer = aside > 1 ? `the light is ${aside} pixels away from the way of the ball` : late > 1 ? `the light begins ${late} pixels away from where the ball was 0.4 seconds ago` : '';
+      if (right && answer) wrong.push(`hole ${hole + 1}, tick ${tick}, after ${last}: ${answer}`);
+      right = !answer;
+    }
+    return { falls, rolling, wrong };
+  });
+  expect(seen.wrong).toEqual([]);
+  expect(seen.falls).toBeGreaterThan(5);
+  expect(seen.rolling).toBeGreaterThan(200);
+});
+
 test('goes back to the title by itself: 25 seconds without input in a race, 30 on the end card', { tag: '@everywhere' }, async ({ page }) => {
   await page.clock.install();
   await open(page, FROM_DISK);

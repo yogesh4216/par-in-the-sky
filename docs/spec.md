@@ -156,7 +156,7 @@ In the new code, the old hole 5 failed even more clearly, with 12.0%.
 ## 10. Look and sound
 
 - A bright day: strong blue sky, white clouds with blue shadow, striped green turf, coral rails, yellow for the player. Titles in Lilita One, text in Barlow and Barlow Condensed (all under the Open Font License, packed into the build).
-- The player's ball is larger, white, with a dark and yellow ring, so it stands out without colour vision. A light trail follows it. **New on Jan 1:** the trail ends in the ball also while the ball jumps on an upright phone.
+- The player's ball is larger, white, with a dark and yellow ring, so it stands out without colour vision. A light trail follows it. **New on Jan 1:** the trail ends in the ball also while the ball jumps on an upright phone. It shows the last 0.4 seconds of the way. **New on Jan 2:** after a fall the trail starts again where the ball comes back, so no light leads there from the edge. And when the picture changes its size, for example because somebody turns the phone, the trail stays on the course.
 - Sounds are made in code: click, wall, bumper, jump, fall, cup. No music files.
 - With "reduce motion" on: no sliding, no confetti.
 - **New, slow computers:** when fewer than 38 pictures a second arrive, the picture gets less sharp step by step, as long as that helps. The clock and the physics never slow down.

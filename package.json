@@ -14,7 +14,7 @@
     "lab": "node tools/lab.ts",
     "robots": "node tools/record-robots.ts",
     "report": "node tools/report.ts",
-    "e2e": "vite build && playwright test"
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/barlow": "5.3.1",
